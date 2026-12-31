@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
+import { getActiveSession } from '@/lib/local-founder';
 import { z } from 'zod';
-import { authOptions } from '@/lib/auth';
 import { hasWorkspacePermission } from '@/lib/rbac';
 import { checkRateLimit, getClientKey } from '@/lib/rate-limit';
 import {
@@ -20,10 +19,7 @@ const sendInvitationBodySchema = invitationPayloadSchema.extend({
  */
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const session = await getActiveSession();
 
     const rl = checkRateLimit(getClientKey(request, `invite-send:${session.user.id}`), {
       windowMs: 15 * 60 * 1000,

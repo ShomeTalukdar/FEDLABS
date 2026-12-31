@@ -67,7 +67,8 @@ import {
   isSameMonth,
   isToday,
 } from "date-fns";
-import { cn, getPlatformIcon, getStatusColor } from "@/lib/utils";
+import { PlatformLogo } from "@/components/connections/PlatformLogo";
+import { cn, getStatusColor } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 interface Member {
@@ -716,12 +717,6 @@ export function CalendarContent({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {canCreatePost && (
-              <Button variant="outline" size="sm" className="flex-1 sm:flex-initial" onClick={() => handleNewPostClick()}>
-                <FileText className="mr-1.5 h-4 w-4" />
-                <span>Create Post</span>
-              </Button>
-            )}
             <Button variant="outline" size="sm" className="flex-1 sm:flex-initial" onClick={() => handleNewEventClick(currentDate, "MEETING")}>
               <Video className="mr-1.5 h-4 w-4" />
               <span>Create Meeting</span>
@@ -763,7 +758,7 @@ export function CalendarContent({
                 {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
                   <div
                     key={i}
-                    className="bg-[#141414] text-center text-[11px] font-medium text-white/50 py-2"
+                    className="bg-[#17171a] text-center font-mono text-[11px] font-medium text-[#71717a] py-2"
                   >
                     {d}
                   </div>
@@ -894,7 +889,7 @@ export function CalendarContent({
             {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((dayLabel) => (
               <div
                 key={dayLabel}
-                className="bg-[#141414] text-center text-xs sm:text-sm font-medium text-white/50 py-2.5"
+                className="bg-[#17171a] text-center font-mono text-xs font-medium uppercase tracking-wider text-[#71717a] py-2.5"
               >
                 {dayLabel}
               </div>
@@ -980,8 +975,10 @@ export function CalendarContent({
                           <p className="font-medium line-clamp-1 text-white">
                             {post.name || post.caption || "Social Post"}
                           </p>
-                          <span className="text-[10px]">
-                            {post.platforms.slice(0, 2).map((p) => getPlatformIcon(p)).join(" ")}
+                          <span className="inline-flex items-center gap-1 shrink-0">
+                            {post.platforms.slice(0, 2).map((p) => (
+                              <PlatformLogo key={p} platform={p} size={12} />
+                            ))}
                           </span>
                         </div>
                         <p className="text-[10px] text-white/60 mt-0.5">
@@ -1127,9 +1124,17 @@ export function CalendarContent({
                         <p className="text-sm font-medium line-clamp-1">
                           {post.name || post.caption || "Social Post"}
                         </p>
-                        <p className="text-xs text-white/55 mt-1">
-                          {post.platforms.map((p) => getPlatformIcon(p)).join(" ")}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                          {post.platforms.map((p) => (
+                            <span
+                              key={p}
+                              className="inline-flex items-center gap-1 rounded border border-white/[0.08] bg-[#17171a] px-1.5 py-0.5 font-mono text-[10px] text-[#d4d4d8]"
+                            >
+                              <PlatformLogo platform={p} size={11} />
+                              {p}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     ))}
                     {dayEvents.length === 0 && dayPosts.length === 0 && (
@@ -1215,8 +1220,12 @@ export function CalendarContent({
                                 Post • {post.status.replace(/_/g, " ")}
                               </Badge>
                               {post.platforms.map((p) => (
-                                <span key={p} className="text-xs text-white/70">
-                                  {getPlatformIcon(p)} {p}
+                                <span
+                                  key={p}
+                                  className="inline-flex items-center gap-1 rounded border border-white/[0.08] bg-[#17171a] px-2 py-0.5 font-mono text-[11px] text-[#d4d4d8]"
+                                >
+                                  <PlatformLogo platform={p} size={12} />
+                                  {p}
                                 </span>
                               ))}
                             </div>
@@ -1713,13 +1722,14 @@ export function CalendarContent({
                       )
                     }
                     className={cn(
-                      "px-3 py-1.5 rounded-lg text-sm font-medium transition-colors",
+                      "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors border",
                       postPlatforms.includes(p)
-                        ? "bg-accent-orange text-white"
-                        : "bg-white/10 text-white/70 hover:bg-white/20"
+                        ? "border-[#ff6200] bg-[#ff6200] text-[#09090b] font-semibold"
+                        : "border-white/[0.08] bg-[#17171a] text-[#d4d4d8] hover:border-white/[0.16]"
                     )}
                   >
-                    {getPlatformIcon(p)} {p}
+                    <PlatformLogo platform={p} size={14} />
+                    {p}
                   </button>
                 ))}
               </div>
@@ -1731,7 +1741,7 @@ export function CalendarContent({
                   {socialAccounts.map((acc) => (
                     <label
                       key={acc.id}
-                      className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-white/15 cursor-pointer hover:bg-white/5 text-sm"
+                      className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-white/[0.1] bg-[#111113] cursor-pointer hover:border-white/[0.18] text-sm"
                     >
                       <input
                         type="checkbox"
@@ -1744,8 +1754,9 @@ export function CalendarContent({
                           )
                         }
                       />
-                      <span>
-                        {getPlatformIcon(acc.platform)} {acc.accountName}
+                      <span className="inline-flex items-center gap-1.5">
+                        <PlatformLogo platform={acc.platform} size={14} />
+                        {acc.accountName}
                       </span>
                     </label>
                   ))}
@@ -1821,8 +1832,9 @@ export function CalendarContent({
                 {selectedPost.platforms.length > 0 && (
                   <div className="flex flex-wrap gap-2">
                     {selectedPost.platforms.map((p) => (
-                      <Badge key={p} variant="outline">
-                        {getPlatformIcon(p)} {p}
+                      <Badge key={p} variant="outline" className="gap-1.5 border-white/[0.08] bg-[#17171a]">
+                        <PlatformLogo platform={p} size={12} />
+                        {p}
                       </Badge>
                     ))}
                   </div>

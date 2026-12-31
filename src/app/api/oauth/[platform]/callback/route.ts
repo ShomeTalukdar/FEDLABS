@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getServerSession } from "next-auth";
 
-import { authOptions } from "@/lib/auth";
 import { createActivityLog } from "@/lib/auth-utils";
 import { getCurrentUserId } from "@/lib/auth/current-user";
+import { getActiveSession } from "@/lib/local-founder";
 import { PLATFORMS } from "@/lib/connections/platforms";
+import { syncConnectionToWorkspaceSocialAccount } from "@/lib/connections/prisma-sync";
 import { upsertConnection } from "@/lib/connections/repo";
 import { encryptToken } from "@/lib/crypto";
 import { safeEquals } from "@/lib/crypto/secret-box";
@@ -87,7 +87,7 @@ async function handlePlatformConnectorCallback(
 
     if (saved.platform !== adapter.id) return fail("state_invalid");
 
-    const userId = getCurrentUserId();
+    const userId = await getCurrentUserId();
     if (saved.user_id !== userId) return fail("state_invalid");
 
     const returnPath = saved.return_path || DEFAULT_RETURN_PATH;
@@ -140,6 +140,15 @@ async function handlePlatformConnectorCallback(
       tokens,
       status,
       statusDetail,
+    });
+
+    // 7. Mirror X / LinkedIn / Instagram / Facebook into the default Prisma
+    // workspace so content scheduling sees the connection immediately.
+    await syncConnectionToWorkspaceSocialAccount({
+      platform: adapter.id,
+      identity,
+      tokens,
+      status,
     });
 
     const landedElsewhere =
@@ -201,9 +210,9 @@ async function handleWorkspaceSocialCallback(
     return NextResponse.redirect(redirectBase);
   }
 
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id || session.user.id !== storedState.userId) {
-    redirectBase.searchParams.set("oauthError", "Authenticated user mismatch during OAuth callback.");
+  const session = await getActiveSession();
+  if (session.user.id !== storedState.userId) {
+    redirectBase.searchParams.set("oauthError", "Workspace user mismatch during OAuth callback.");
     return NextResponse.redirect(redirectBase);
   }
 

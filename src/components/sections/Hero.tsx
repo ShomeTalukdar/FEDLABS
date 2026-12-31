@@ -1,132 +1,318 @@
 "use client";
 
-import { ArrowDown, ArrowRight } from "@phosphor-icons/react";
-import Image from "next/image";
-import { useEffect, useState } from "react";
-import { BrandMark } from "@/components/layout/BrandMark";
-import { HERO_BG_PATH } from "@/lib/assets";
+import { ArrowUpRight } from "@phosphor-icons/react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { useSiteIntro } from "@/components/layout/SiteIntroContext";
 import { heroContent, heroRotatingWords } from "@/lib/content";
 
+const SNAP_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const EXIT_EASE: [number, number, number, number] = [0.76, 0, 0.24, 1];
+const WORD_HOLD_MS = 2350;
+
 export function Hero() {
-  const [wordIndex, setWordIndex] = useState(0);
-  const [displayText, setDisplayText] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [charIndex, setCharIndex] = useState(0);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const reduced = Boolean(prefersReducedMotion);
+  const { phase, heroBeatsReady, wasSkipped } = useSiteIntro();
+
+  // Track whether this Hero instance was orchestrated by the opening intro morph.
+  const [introControlled] = useState(() => phase !== "done");
+  const [wordTick, setWordTick] = useState(0);
 
   useEffect(() => {
-    const word = heroRotatingWords[wordIndex];
-    const speed = isDeleting ? 40 : 85;
+    if (reduced || !heroBeatsReady) return;
 
-    const timeout = setTimeout(() => {
-      if (isDeleting) {
-        setDisplayText(word.substring(0, charIndex - 1));
-        setCharIndex((c) => c - 1);
+    let intervalId: number | null = null;
+
+    const start = () => {
+      if (intervalId !== null || document.hidden) return;
+      intervalId = window.setInterval(() => {
+        setWordTick((prev) => prev + 1);
+      }, WORD_HOLD_MS);
+    };
+
+    const stop = () => {
+      if (intervalId !== null) {
+        window.clearInterval(intervalId);
+        intervalId = null;
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        stop();
       } else {
-        setDisplayText(word.substring(0, charIndex + 1));
-        setCharIndex((c) => c + 1);
+        start();
       }
+    };
 
-      if (!isDeleting && charIndex === word.length) {
-        setTimeout(() => setIsDeleting(true), 1000);
-      } else if (isDeleting && charIndex === 0) {
-        setIsDeleting(false);
-        setWordIndex((i) => (i + 1) % heroRotatingWords.length);
-      }
-    }, speed);
+    start();
+    document.addEventListener("visibilitychange", handleVisibility);
 
-    return () => clearTimeout(timeout);
-  }, [charIndex, isDeleting, wordIndex]);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [reduced, heroBeatsReady]);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, -36]);
+  const copyOpacity = useTransform(scrollYProgress, [0, 0.78, 1], [1, 0.68, 0.35]);
+
+  const activeWord =
+    heroRotatingWords[reduced ? 0 : wordTick % heroRotatingWords.length] ??
+    heroRotatingWords[0];
+  const characters = Array.from(activeWord);
+
+  // When coordinated by SiteIntroOverlay, secondary beats fire tightly as FED Labs lands.
+  // When skipped or rendered standalone, use the crisp standalone ignition beat offsets.
+  const quickEntry = introControlled && !wasSkipped;
+  const beat2Delay = quickEntry ? 0.02 : 0.11;
+  const beat3Delay = quickEntry ? 0.08 : 0.18;
+  const beat4Delay = quickEntry ? 0.2 : 0.34;
+  const beat5Delay = quickEntry ? 0.26 : 0.42;
+
+  const baseEnterDelay = wordTick === 0 ? beat3Delay : 0.055;
+  const glintDelay =
+    baseEnterDelay + Math.max(characters.length - 1, 0) * 0.018 + 0.14;
+
+  const wordVariants = {
+    enter: {
+      filter: "brightness(1) contrast(1)",
+    },
+    center: {
+      filter: reduced
+        ? "brightness(1) contrast(1)"
+        : [
+            "brightness(1) contrast(1)",
+            "brightness(1.18) contrast(1.06)",
+            "brightness(1) contrast(1)",
+          ],
+      transition: reduced
+        ? { duration: 0 }
+        : {
+            filter: {
+              duration: 0.26,
+              delay: glintDelay,
+              times: [0, 0.45, 1],
+              ease: "easeOut" as const,
+            },
+          },
+    },
+    exit: {
+      transition: {
+        staggerChildren: 0.015,
+      },
+    },
+  };
+
+  const charVariants = {
+    enter: {
+      y: "115%",
+      rotateX: -52,
+      opacity: 0,
+    },
+    center: (index: number) => ({
+      y: "0%",
+      rotateX: 0,
+      opacity: 1,
+      transition: reduced
+        ? { duration: 0 }
+        : {
+            duration: 0.34,
+            delay: baseEnterDelay + index * 0.018,
+            ease: SNAP_EASE,
+          },
+    }),
+    exit: {
+      y: "-115%",
+      rotateX: 52,
+      opacity: 0,
+      transition: {
+        duration: 0.22,
+        ease: EXIT_EASE,
+      },
+    },
+  };
+
+  // While SiteIntroOverlay owns the FLIP wordmark, keep [data-hero-brand-target]
+  // at its exact resting geometry with opacity 0, then switch to 1 on the exact "done" frame.
+  const brandVisible = phase === "done";
 
   return (
-    <section className="hero-section flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center overflow-hidden">
-      <div className="hero-section__bg" aria-hidden>
-        <Image
-          src={HERO_BG_PATH}
-          alt=""
-          fill
-          priority
-          quality={90}
-          sizes="100vw"
-          className="object-cover object-center"
-        />
-      </div>
-      <div className="hero-section__scrim" aria-hidden />
+    <section
+      ref={sectionRef}
+      className="hero-section relative flex min-h-[100dvh] flex-col items-center overflow-hidden bg-transparent"
+    >
+      <motion.div
+        style={reduced ? undefined : { y: copyY, opacity: copyOpacity }}
+        className="relative z-[2] mx-auto flex min-h-[100dvh] w-full max-w-2xl flex-col items-center justify-center px-5 pt-16 pb-10 text-center will-change-transform sm:px-6"
+      >
+        <h1 className="flex w-full flex-col items-center text-center">
+          <span className="flex flex-col items-center gap-1.5">
+            {/* Beat 1 / FLIP Target: FED Labs */}
+            <span className="block overflow-hidden py-0.5">
+              {introControlled ? (
+                <span
+                  data-hero-brand-target
+                  style={{ opacity: brandVisible ? 1 : 0 }}
+                  className="block font-display text-[clamp(2.65rem,5.4vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-[#f5f5f4] [text-shadow:0_2px_18px_rgba(0,0,0,0.75)]"
+                >
+                  FED Labs
+                </span>
+              ) : (
+                <motion.span
+                  data-hero-brand-target
+                  initial={
+                    reduced
+                      ? false
+                      : { y: "115%", scale: 1.035, opacity: 0 }
+                  }
+                  animate={{ y: "0%", scale: 1, opacity: 1 }}
+                  transition={
+                    reduced
+                      ? { duration: 0 }
+                      : { duration: 0.48, delay: 0.04, ease: SNAP_EASE }
+                  }
+                  className="block font-display text-[clamp(2.65rem,5.4vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-[#f5f5f4] will-change-transform [text-shadow:0_2px_18px_rgba(0,0,0,0.75)]"
+                >
+                  FED Labs
+                </motion.span>
+              )}
+            </span>
 
-      <div className="relative z-[2] mx-auto flex w-full max-w-4xl flex-col items-center px-4 py-12 text-center sm:px-6">
-        {/* Logo */}
-        <BrandMark logoSize={48} className="mb-6 justify-center" />
+            {/* Beat 2: Engineering for founders. */}
+            <span className="block overflow-hidden py-0.5">
+              <motion.span
+                initial={
+                  reduced
+                    ? false
+                    : { y: "115%", letterSpacing: "0.04em", opacity: 0 }
+                }
+                animate={
+                  heroBeatsReady
+                    ? { y: "0%", letterSpacing: "-0.01em", opacity: 1 }
+                    : { y: "115%", letterSpacing: "0.04em", opacity: 0 }
+                }
+                transition={
+                  reduced
+                    ? { duration: 0 }
+                    : { duration: 0.44, delay: beat2Delay, ease: SNAP_EASE }
+                }
+                className="block font-sans text-[clamp(1.0625rem,1.55vw,1.3rem)] font-normal leading-snug tracking-[-0.01em] text-[#c4c4cc] will-change-transform [text-shadow:0_1px_12px_rgba(0,0,0,0.85)]"
+              >
+                Engineering for founders.
+              </motion.span>
+            </span>
+          </span>
 
-
-        {/* Subtitle */}
-        <p className="mt-4 max-w-lg text-base leading-relaxed text-white/65 sm:text-lg sm:leading-relaxed">
-          {heroContent.subtitle}
-        </p>
-
-        {/* Typewriter Effect */}
-        <p
-          className="font-display mt-4 min-h-[1.5em] text-lg font-medium text-[#ffb347] sm:text-xl"
-          aria-live="polite"
-        >
-          {displayText}
+          {/* Beat 3 & continuous cycle: Overlapping per-character kinetic whip */}
           <span
-            className="ml-1 inline-block w-[2px] animate-pulse bg-[#ff7a00] align-middle"
-            style={{ height: "1.1em" }}
-          />
-        </p>
-
-        {/* Compact Actions */}
-        <div className="mt-8 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:gap-4">
-          <a
-            href="#unify"
-            className="group flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ffb347] via-[#ff7a00] to-[#ff3c00] px-6 py-2.5 text-sm font-semibold text-white  sm:w-auto sm:min-w-[160px]"
+            className="mt-3 block w-full font-display text-[clamp(3.25rem,7.2vw,6rem)] font-semibold leading-[1.02] tracking-[-0.04em] sm:mt-3.5"
+            aria-live="polite"
+            aria-atomic="true"
           >
-            Explore products
-            <ArrowRight
+            <span className="sr-only">{activeWord}</span>
+            <span
+              aria-hidden="true"
+              className="relative inline-flex h-[1.18em] w-full items-center justify-center overflow-hidden px-3"
+              style={{ perspective: "700px" }}
+            >
+              <AnimatePresence mode="popLayout" initial={!reduced}>
+                <motion.span
+                  key={activeWord}
+                  variants={wordVariants}
+                  initial={reduced ? false : "enter"}
+                  animate={heroBeatsReady ? "center" : "enter"}
+                  exit={reduced ? undefined : "exit"}
+                  style={{ transformStyle: "preserve-3d" }}
+                  className="inline-flex items-baseline justify-center whitespace-nowrap will-change-transform"
+                >
+                  {characters.map((char, index) => (
+                    <motion.span
+                      key={`${activeWord}-${index}`}
+                      custom={index}
+                      variants={charVariants}
+                      style={{
+                        transformStyle: "preserve-3d",
+                        transformOrigin: "50% 60%",
+                      }}
+                      className="inline-block will-change-transform drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)]"
+                    >
+                      <span className="inline-block bg-gradient-to-b from-[#ffd98e] via-[#ff942e] to-[#ff6200] bg-clip-text pb-[0.06em] text-transparent">
+                        {char === " " ? "\u00A0" : char}
+                      </span>
+                    </motion.span>
+                  ))}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+          </span>
+        </h1>
+
+        {/* Beat 4: Subtitle */}
+        <motion.p
+          initial={reduced ? false : { opacity: 0, y: 14 }}
+          animate={
+            heroBeatsReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }
+          }
+          transition={
+            reduced
+              ? { duration: 0 }
+              : { duration: 0.44, delay: beat4Delay, ease: SNAP_EASE }
+          }
+          className="mt-4 max-w-[52ch] text-balance text-center font-sans text-[15.5px] font-normal leading-[1.65] text-[#a8a8b2] [text-shadow:0_1px_12px_rgba(0,0,0,0.85)] sm:mt-5 sm:text-[17px]"
+        >
+          {heroContent.subtitle}
+        </motion.p>
+
+        {/* Beat 5: CTA pair (Hero-only smoked-glass Try Unify pill) */}
+        <motion.div
+          initial={reduced ? false : { opacity: 0, y: 14, scale: 0.97 }}
+          animate={
+            heroBeatsReady
+              ? { opacity: 1, y: 0, scale: 1 }
+              : { opacity: 0, y: 14, scale: 0.97 }
+          }
+          transition={
+            reduced
+              ? { duration: 0 }
+              : { duration: 0.42, delay: beat5Delay, ease: SNAP_EASE }
+          }
+          className="mt-8 flex w-full max-w-xs flex-col items-center justify-center gap-3 sm:max-w-none sm:flex-row"
+        >
+          <Link
+            href="/chat"
+            className="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#ff942e]/35 bg-[#09090b]/40 px-6 text-sm font-semibold text-[#f5f5f4] shadow-[0_12px_32px_-10px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-md transition-all duration-200 hover:border-[#ff942e]/65 hover:bg-[#ff6200]/[0.12] hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6200] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505] sm:w-auto"
+          >
+            <span>Try Unify</span>
+            <ArrowUpRight
               weight="bold"
               size={16}
-              className="transition-transform group-hover:translate-x-0.5"
+              className="text-[#ff942e] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden
             />
+          </Link>
+          <a
+            href="#unify"
+            className="inline-flex h-11 w-full items-center justify-center rounded-full border border-white/[0.14] bg-[#09090b]/45 px-6 text-sm font-medium text-[#e4e4e7] backdrop-blur-md transition-colors duration-200 hover:border-white/[0.26] hover:bg-white/[0.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6200] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505] sm:w-auto"
+          >
+            Explore platform
           </a>
-           <a
-             href="#about"
-             className="flex w-full items-center justify-center rounded-full border border-white/10 bg-white/10 px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/20 hover:text-white sm:w-auto sm:min-w-[160px]"
-           >
-            About us
-          </a>
-        </div>
-
-        {/* Stats — technical clip + moving border beam */}
-        <div className="tech-card tech-card--lg tech-card--beam relative mt-12 w-full max-w-lg">
-          <div className="tech-card__beam" aria-hidden />
-          <div className="tech-card__inner grid grid-cols-3 divide-x divide-white/[0.08]">
-            <span className="tech-card__grid" aria-hidden />
-            <span className="tech-card__accent" aria-hidden />
-            {heroContent.stats.map((stat) => (
-              <div
-                key={stat.label}
-                className="relative z-[1] flex flex-col items-center justify-center px-3 py-5 sm:py-6"
-              >
-                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">
-                  {stat.label}
-                </span>
-                <span className="mt-1.5 text-center text-sm font-semibold text-white sm:text-[15px]">
-                  {stat.value}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Scroll Indicator */}
-      <a
-        href="#about"
-        className="absolute bottom-6 left-1/2 z-[2] flex -translate-x-1/2 flex-col items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-white/30 transition-colors hover:text-white/50"
-        aria-label="Scroll to content"
-      >
-        <span>Scroll</span>
-        <ArrowDown weight="bold" size={14} className="animate-bounce" />
-      </a>
+        </motion.div>
+      </motion.div>
     </section>
   );
 }

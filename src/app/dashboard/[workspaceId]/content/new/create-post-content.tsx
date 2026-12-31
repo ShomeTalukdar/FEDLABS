@@ -16,8 +16,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { X, Image as ImageIcon, Loader2, ArrowLeft } from "lucide-react";
-import { cn, getPlatformIcon } from "@/lib/utils";
+import { ArrowLeft, CircleNotch, Image as ImageIcon, X } from "@phosphor-icons/react";
+import { PlatformLogo } from "@/components/connections/PlatformLogo";
+import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 interface SocialAccount {
@@ -239,7 +240,7 @@ export function CreatePostContent({
             Save Draft
           </Button>
           <Button onClick={() => submitPost(status)} disabled={creating}>
-            {creating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Create Post"}
+            {creating ? <CircleNotch size={16} className="mr-2 animate-spin" /> : "Create Post"}
           </Button>
         </div>
       </div>
@@ -356,13 +357,14 @@ export function CreatePostContent({
                       type="button"
                       onClick={() => togglePlatform(p)}
                       className={cn(
-                        "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors",
+                        "inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors border",
                         platforms.includes(p)
-                          ? "bg-accent-orange text-white"
-                          : "bg-white/10 text-white/70 hover:bg-white/20 border border-white/10"
+                          ? "border-[#ff6200] bg-[#ff6200] text-[#09090b] font-semibold"
+                          : "border-white/[0.08] bg-[#17171a] text-[#d4d4d8] hover:border-white/[0.16]"
                       )}
                     >
-                      {getPlatformIcon(p)} {p}
+                      <PlatformLogo platform={p} size={15} />
+                      {p}
                     </button>
                   ))}
                 </div>
@@ -403,7 +405,9 @@ export function CreatePostContent({
                           className="rounded border-white/20"
                         />
                         <span className="flex items-center gap-3 flex-1">
-                          <span className="text-2xl">{getPlatformIcon(account.platform)}</span>
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#17171a]">
+                            <PlatformLogo platform={account.platform} size={18} />
+                          </span>
                           <span>
                             <span className="block font-medium">{account.accountName}</span>
                             {account.accountUsername && (
@@ -485,8 +489,9 @@ export function CreatePostContent({
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
                     {platforms.map((p) => (
-                      <Badge key={p} variant="outline" className="gap-1">
-                        {getPlatformIcon(p)} {p}
+                      <Badge key={p} variant="outline" className="gap-1.5 border-white/[0.08] bg-[#17171a]">
+                        <PlatformLogo platform={p} size={12} />
+                        {p}
                       </Badge>
                     ))}
                   </div>
@@ -494,8 +499,9 @@ export function CreatePostContent({
                     {selectedAccounts.map((accountId) => {
                       const account = socialAccounts.find((a) => a.id === accountId);
                       return account ? (
-                        <Badge key={accountId} variant="outline" className="gap-1">
-                          {getPlatformIcon(account.platform)} {account.accountName}
+                        <Badge key={accountId} variant="outline" className="gap-1.5 border-white/[0.08] bg-[#17171a]">
+                          <PlatformLogo platform={account.platform} size={12} />
+                          {account.accountName}
                         </Badge>
                       ) : null;
                     })}

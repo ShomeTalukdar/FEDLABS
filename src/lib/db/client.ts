@@ -8,7 +8,11 @@ import { Pool, type QueryResultRow } from "pg";
  * The standard `pg` driver, deliberately: it speaks plain Postgres, so the
  * same code runs against a local container during development and against a
  * managed Postgres (Neon, Supabase, RDS) in production with nothing but a
- * different DATABASE_URL.
+ * different POSTGRES_URL.
+ *
+ * Prisma uses DATABASE_URL (often SQLite `file:./dev.db` in local dev), so
+ * this client prefers POSTGRES_URL and only falls back to DATABASE_URL when
+ * it is a valid postgres:// or postgresql:// URI.
  *
  * Every query goes through the `sql` tagged template below, which sends
  * values as bound parameters ($1, $2, ...) separately from the SQL text.
@@ -17,19 +21,44 @@ import { Pool, type QueryResultRow } from "pg";
  */
 
 let pool: Pool | null = null;
+let poolConnectionString: string | null = null;
+
+export function isPostgresUrl(value: string | undefined): value is string {
+  if (!value) return false;
+  const trimmed = value.trim().toLowerCase();
+  return trimmed.startsWith("postgres://") || trimmed.startsWith("postgresql://");
+}
+
+export function getPostgresConnectionString(): string | null {
+  const postgresUrl = process.env.POSTGRES_URL?.trim();
+  if (isPostgresUrl(postgresUrl)) {
+    return postgresUrl;
+  }
+
+  const databaseUrl = process.env.DATABASE_URL?.trim();
+  if (isPostgresUrl(databaseUrl)) {
+    return databaseUrl;
+  }
+
+  return null;
+}
 
 export class DatabaseNotConfiguredError extends Error {
   constructor() {
-    super("DATABASE_URL is not set.");
+    super(
+      "PostgreSQL is not configured. Set POSTGRES_URL (or a postgres:// DATABASE_URL)."
+    );
     this.name = "DatabaseNotConfiguredError";
   }
 }
 
 function getPool(): Pool {
-  if (pool) return pool;
-
-  const connectionString = process.env.DATABASE_URL;
+  const connectionString = getPostgresConnectionString();
   if (!connectionString) throw new DatabaseNotConfiguredError();
+
+  if (pool && poolConnectionString === connectionString) {
+    return pool;
+  }
 
   pool = new Pool({
     connectionString,
@@ -43,6 +72,7 @@ function getPool(): Pool {
     idleTimeoutMillis: 10_000,
     connectionTimeoutMillis: 10_000,
   });
+  poolConnectionString = connectionString;
 
   return pool;
 }
@@ -72,5 +102,5 @@ export function sql() {
 }
 
 export function isDatabaseConfigured(): boolean {
-  return Boolean(process.env.DATABASE_URL);
+  return getPostgresConnectionString() !== null;
 }

@@ -29,13 +29,13 @@ export async function POST(request: NextRequest) {
 
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
-      { ok: false, outcome: "failed", state: "not_configured", reason: "DATABASE_URL is not set." },
+      { ok: false, outcome: "failed", state: "not_configured", reason: "POSTGRES_URL is not set." },
       { headers: noStore }
     );
   }
 
   try {
-    const result = await publishNextDue({ userId: getCurrentUserId() });
+    const result = await publishNextDue({ userId: await getCurrentUserId() });
 
     switch (result.outcome) {
       case "nothing_due":

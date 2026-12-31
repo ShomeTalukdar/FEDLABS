@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { getCurrentUserId } from "@/lib/auth/current-user";
 import { listConnections } from "@/lib/connections/repo";
+import { isDatabaseConfigured } from "@/lib/db/client";
 import { CAPABILITIES } from "@/lib/platforms/capabilities";
 import { buildAccountSnapshot, type AccountSnapshot } from "@/lib/platforms/snapshot";
 
@@ -23,7 +24,19 @@ import { buildAccountSnapshot, type AccountSnapshot } from "@/lib/platforms/snap
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const userId = getCurrentUserId();
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      {
+        state: "not_configured",
+        reason: "POSTGRES_URL is not set.",
+        accounts: [],
+        totals: null,
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  const userId = await getCurrentUserId();
 
   const connections = await listConnections(userId);
 

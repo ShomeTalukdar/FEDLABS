@@ -103,8 +103,8 @@ export function WatchesTab({
             The watches endpoint failed. Check that the database migrations (006, 007) have run.
           </Notice>
         ) : !data.databaseReady ? (
-          <Notice tone="warn" title="Storage is not configured">
-            DATABASE_URL is not set, so watches have nowhere to live.
+          <Notice tone="warn" title="PostgreSQL storage is not configured">
+            POSTGRES_URL is not set, so watches have nowhere to live.
           </Notice>
         ) : data.watches.length === 0 ? (
           <p className="rounded-xl border border-dashed border-white/[0.09] p-5 text-center text-xs text-white/40">

@@ -5,10 +5,10 @@ import { encryptToken } from '@/lib/crypto';
 import { GMAIL_SEND_SCOPE } from '@/lib/google-gmail';
 
 const mockFetch = vi.fn();
-const mockGetServerSession = vi.fn();
+const mockGetActiveSession = vi.fn();
 
-vi.mock('next-auth', () => ({
-  getServerSession: (...args: unknown[]) => mockGetServerSession(...args),
+vi.mock('@/lib/local-founder', () => ({
+  getActiveSession: (...args: unknown[]) => mockGetActiveSession(...args),
 }));
 
 import { POST as sendInvitePost } from '@/app/api/invitations/send/route';
@@ -45,7 +45,7 @@ describe('Gmail API Team Invitation Workflow', () => {
     const globalForRl = globalThis as unknown as { rateLimitStore?: Map<string, unknown> };
     globalForRl.rateLimitStore?.clear();
 
-    mockGetServerSession.mockResolvedValue({
+    mockGetActiveSession.mockResolvedValue({
       user: {
         id: 'admin_1',
         name: 'Founder Alex',
@@ -57,22 +57,6 @@ describe('Gmail API Team Invitation Workflow', () => {
   afterEach(() => {
     process.env = originalEnv;
     global.fetch = originalFetch;
-  });
-
-  it('POST /api/invitations/send returns 401 when unauthenticated', async () => {
-    mockGetServerSession.mockResolvedValueOnce(null);
-
-    const req = new NextRequest('http://localhost:3001/api/invitations/send', {
-      method: 'POST',
-      body: JSON.stringify({
-        workspaceId: 'ws_1',
-        email: 'priya@example.com',
-        role: 'MARKETING_COLLABORATOR',
-      }),
-    });
-
-    const res = await sendInvitePost(req);
-    expect(res.status).toBe(401);
   });
 
   it('POST /api/invitations/send returns 403 if member lacks manageMembers permission', async () => {
@@ -360,7 +344,7 @@ describe('Gmail API Team Invitation Workflow', () => {
     expect(revokeJson.status).toBe('REVOKED');
   });
 
-  it('GET and POST /api/invitations/[token] enforces email match, expires old tokens, and prevents reuse', async () => {
+  it('GET and POST /api/invitations/[token] expires old tokens, requires OTP, and prevents reuse', async () => {
     vi.mocked(prisma.workspaceInvitation.findUnique).mockResolvedValueOnce({
       id: 'inv_expired',
       status: 'PENDING',
@@ -381,32 +365,8 @@ describe('Gmail API Team Invitation Workflow', () => {
       data: { status: 'EXPIRED' },
     });
 
-    // Email mismatch check
-    mockGetServerSession.mockResolvedValueOnce({
-      user: { id: 'wrong_user', name: 'Wrong', email: 'wrong@example.com' },
-    });
-    vi.mocked(prisma.workspaceInvitation.findUnique).mockResolvedValueOnce({
-      id: 'inv_123',
-      workspaceId: 'ws_1',
-      email: 'priya@example.com',
-      role: 'MARKETING_MANAGER',
-      permissions: '{}',
-      status: 'PENDING',
-      expiresAt: new Date(Date.now() + 86400000),
-      workspace: { id: 'ws_1', name: 'Growth Studio' },
-    } as never);
-
-    const mismatchRes = await actOnInviteByToken(
-      new NextRequest('http://localhost:3001/api/invitations/good_tok', {
-        method: 'POST',
-        body: JSON.stringify({ action: 'accept' }),
-      }),
-      { params: Promise.resolve({ token: 'good_tok' }) }
-    );
-    expect(mismatchRes.status).toBe(403);
-
     // Unverified OTP cannot accept invitation (403)
-    mockGetServerSession.mockResolvedValueOnce({
+    mockGetActiveSession.mockResolvedValueOnce({
       user: { id: 'priya_1', name: 'Priya', email: 'priya@example.com' },
     });
     vi.mocked(prisma.workspaceInvitation.findUnique).mockResolvedValueOnce({
@@ -434,7 +394,7 @@ describe('Gmail API Team Invitation Workflow', () => {
     expect(unverifiedJson.requiresOtp).toBe(true);
 
     // Concurrent/single-use race returns 409
-    mockGetServerSession.mockResolvedValueOnce({
+    mockGetActiveSession.mockResolvedValueOnce({
       user: { id: 'priya_1', name: 'Priya', email: 'priya@example.com' },
     });
     vi.mocked(prisma.workspaceInvitation.findUnique).mockResolvedValueOnce({
@@ -462,7 +422,7 @@ describe('Gmail API Team Invitation Workflow', () => {
     expect(reuseRes.status).toBe(409);
 
     // Valid accept adds member and returns 200
-    mockGetServerSession.mockResolvedValueOnce({
+    mockGetActiveSession.mockResolvedValueOnce({
       user: { id: 'priya_1', name: 'Priya', email: 'priya@example.com' },
     });
     vi.mocked(prisma.workspaceInvitation.findUnique).mockResolvedValueOnce({

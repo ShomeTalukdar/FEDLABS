@@ -1,22 +1,10 @@
 import "server-only";
 
 import type { PlatformId } from "@/types/connections";
+import { isDatabaseConfigured } from "@/lib/db/client";
 import { PLATFORM_ORDER } from "./platforms";
 import { getAdapter } from "@/lib/oauth/registry";
 import { getSetting, isSettingKey } from "@/lib/settings/store";
-
-/**
- * Honest, server-side report of what is actually wired up.
- *
- * The dashboard used to show five invented accounts, which made it impossible
- * to tell real progress from scaffolding. This replaces that with the truth:
- * for each platform, is the adapter written, are its credentials present, and
- * is the shared infrastructure configured.
- *
- * Reports only whether a variable is SET - never its value, never a prefix,
- * never a length. A readiness endpoint that leaks key material is a classic
- * own goal.
- */
 
 export type PlatformReadiness = {
   platform: PlatformId;
@@ -44,7 +32,6 @@ export type SetupReadiness = {
   anyConnectable: boolean;
 };
 
-/** Env var names each platform needs. Kept beside the adapters they feed. */
 const PLATFORM_ENV: Record<PlatformId, string[]> = {
   youtube: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
   facebook: ["FACEBOOK_APP_ID", "FACEBOOK_APP_SECRET"],
@@ -55,13 +42,10 @@ const PLATFORM_ENV: Record<PlatformId, string[]> = {
 };
 
 const CORE_ENV = {
-  database: ["DATABASE_URL"],
   encryptionKey: ["TOKEN_ENC_KEY_V1"],
   redirectBaseUrl: ["OAUTH_REDIRECT_BASE_URL"],
-  localUser: ["LOCAL_USER_ID"],
 } as const;
 
-/** Present means a non-empty string. An empty var is as missing as an absent one. */
 function isSet(name: string): boolean {
   const value = process.env[name];
   return typeof value === "string" && value.trim().length > 0;
@@ -71,15 +55,6 @@ function missingFrom(names: readonly string[]): string[] {
   return names.filter((name) => !isSet(name));
 }
 
-/**
- * Platform credentials may come from the environment OR the encrypted
- * settings store, so readiness has to consult both - otherwise the
- * Connections page would keep saying "needs credentials" for a platform the
- * user configured from the Settings page.
- *
- * Core infrastructure stays environment-only on purpose: DATABASE_URL and
- * TOKEN_ENC_KEY_V1 cannot live in a store that needs them to be readable.
- */
 async function missingCredentials(names: readonly string[]): Promise<string[]> {
   const missing: string[] = [];
   for (const name of names) {
@@ -91,18 +66,20 @@ async function missingCredentials(names: readonly string[]): Promise<string[]> {
 }
 
 export async function getSetupReadiness(): Promise<SetupReadiness> {
+  const databaseReady = isDatabaseConfigured();
+  const userReady = true;
+
   const coreMissing = [
-    ...missingFrom(CORE_ENV.database),
+    ...(databaseReady ? [] : ["POSTGRES_URL"]),
     ...missingFrom(CORE_ENV.encryptionKey),
     ...missingFrom(CORE_ENV.redirectBaseUrl),
-    ...missingFrom(CORE_ENV.localUser),
   ];
 
   const core = {
-    database: missingFrom(CORE_ENV.database).length === 0,
+    database: databaseReady,
     encryptionKey: missingFrom(CORE_ENV.encryptionKey).length === 0,
     redirectBaseUrl: missingFrom(CORE_ENV.redirectBaseUrl).length === 0,
-    localUser: missingFrom(CORE_ENV.localUser).length === 0,
+    localUser: userReady,
     missingEnv: coreMissing,
   };
 
@@ -110,19 +87,17 @@ export async function getSetupReadiness(): Promise<SetupReadiness> {
 
   const platforms = await Promise.all(
     PLATFORM_ORDER.map<Promise<PlatformReadiness>>(async (platform) => {
-    const adapterReady = getAdapter(platform) !== null;
-    const missingEnv = await missingCredentials(PLATFORM_ENV[platform]);
-    const credentialsReady = missingEnv.length === 0;
+      const adapterReady = getAdapter(platform) !== null;
+      const missingEnv = await missingCredentials(PLATFORM_ENV[platform]);
+      const credentialsReady = missingEnv.length === 0;
 
-    return {
-      platform,
-      adapterReady,
-      credentialsReady,
-      missingEnv,
-      // A platform is only connectable when its adapter exists, its own
-      // credentials are present, AND the shared infrastructure is ready.
-      connectable: adapterReady && credentialsReady && coreReady,
-    };
+      return {
+        platform,
+        adapterReady,
+        credentialsReady,
+        missingEnv,
+        connectable: adapterReady && credentialsReady && coreReady,
+      };
     })
   );
 

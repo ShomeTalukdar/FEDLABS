@@ -1,36 +1,29 @@
-import { SmoothScroll } from "@/components/layout/SmoothScroll";
-import { AppSidebar } from "@/components/app/AppSidebar";
-import { AppTopbar } from "@/components/app/AppTopbar";
+import { UnifyShell } from "@/components/unify-shell/UnifyShell";
+import { getOrCreateDefaultWorkspace } from "@/lib/local-founder";
+
+export const dynamic = "force-dynamic";
 
 /**
- * Shell for the authenticated product surface.
+ * Unified app shell for `/dashboard/{connections,trends,analytics,settings}`.
  *
- * Smooth scrolling was previously only on the marketing layout, which is why
- * the dashboard felt noticeably rougher than the landing page - the same
- * component, just never mounted here. It respects prefers-reduced-motion
- * internally, so wrapping the shell is safe.
- *
- * Marketing pages keep their own (site) layout; /chat will be folded in here
- * once this shell has settled.
+ * Uses the exact same `UnifyShell` as `/chat` and `/dashboard/[workspaceId]/*`,
+ * passing the default workspaceId from the server so sidebar links resolve
+ * immediately on first paint with zero layout jump.
  */
-export default function AppLayout({
+export default async function AppLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  let workspaceId: string | null = null;
+  try {
+    const { workspace } = await getOrCreateDefaultWorkspace();
+    workspaceId = workspace.id;
+  } catch {
+    workspaceId = null;
+  }
+
   return (
-    <SmoothScroll>
-      <div className="dash-canvas flex min-h-screen flex-1 flex-col pb-20">
-        <AppTopbar />
-        <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 pt-6 sm:px-6 lg:gap-8">
-          <aside className="hidden w-60 shrink-0 lg:block">
-            <div className="sticky top-24">
-              <AppSidebar />
-            </div>
-          </aside>
-          {/* dash-stack gives every page the same vertical rhythm, so sections
-              cannot drift apart from page to page. */}
-          <main className="dash-stack min-w-0 flex-1">{children}</main>
-        </div>
-      </div>
-    </SmoothScroll>
+    <UnifyShell mode="workspace" workspaceId={workspaceId}>
+      <div className="dash-canvas dash-stack pb-12">{children}</div>
+    </UnifyShell>
   );
 }

@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const userId = getCurrentUserId();
+    const userId = await getCurrentUserId();
     const connections = await listConnections(userId);
     const reddit = connections.find(
       (c) => c.platform === "reddit" && c.status === "connected"

@@ -1,137 +1,97 @@
 "use client";
 
-import { ArrowRight } from "@phosphor-icons/react";
-import { products, statusLabels } from "@/lib/content";
-import { UnifyLogo } from "@/components/brand/UnifyLogo";
+import { motion, useReducedMotion } from "framer-motion";
+import { products } from "@/lib/content";
 import { productIconMap } from "@/lib/product-icons";
-import { IconBadge } from "@/components/ui/IconBadge";
-import { TechCard, TechChip } from "@/components/ui/TechCard";
+
+const CALM_EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Products() {
-  const featured = products.find((p) => p.featured);
-  const others = products.filter((p) => !p.featured);
+  const prefersReducedMotion = useReducedMotion();
+  const studioProjects = products.filter((p) => !p.featured);
 
   return (
     <section
       id="products"
-      className="border-t border-border-glass bg-surface px-4 py-20 sm:px-6 lg:px-8"
+      className="bg-transparent px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-32"
     >
       <div className="mx-auto max-w-7xl">
-        <div className="mb-10 max-w-2xl">
-          <p className="eyebrow text-text-muted">
-            Roadmap
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+          whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : { duration: 0.55, ease: CALM_EASE }
+          }
+          className="mb-12 max-w-2xl"
+        >
+          <p className="font-mono text-xs font-medium tracking-[0.12em] text-[#8b8b94] uppercase">
+            Studio Index
           </p>
-          <h2 className="mt-2 text-3xl font-bold sm:text-4xl">
-            From{" "}
-            <span className="text-gradient inline-block px-0.5">Unify</span>{" "}
-            to what&apos;s next
+          <h2 className="mt-4 text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-[#f5f5f4]">
+            More from FED Labs
           </h2>
-          <div className="section-heading-line mt-4" />
-          <p className="mt-4 text-lg leading-relaxed text-text-muted">
-            Our first ship is founder marketing automation. More FED Engineering
-            products are on the way.
+          <p className="mt-4 max-w-lg text-base leading-[1.7] text-[#a1a1aa]">
+            Beyond Unify, FED Engineering is quietly building the next layer of
+            founder tooling.
           </p>
-        </div>
+        </motion.div>
 
-        {featured && (
-          <TechCard
-            as="article"
-            variant="featured"
-            size="lg"
-            className="mb-6"
-            innerClassName="p-6 sm:p-8"
-          >
-            <div className="flex flex-wrap items-start gap-4 sm:gap-6">
-              <div
-                className="flex h-[72px] w-[72px] shrink-0 items-center justify-center sm:h-20 sm:w-20"
-                style={{
-                  clipPath:
-                    "polygon(0 12px, 12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%)",
-                  background: "rgba(255,255,255,0.04)",
-                  border: "1px solid rgba(255,255,255,0.12)",
-                }}
-              >
-                <UnifyLogo size={48} priority />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <span
-                    className={`inline-block px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${statusLabels[featured.status].className}`}
-                    style={{
-                      clipPath:
-                        "polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px)",
-                      border: "1px solid rgba(255,138,0,0.25)",
-                    }}
-                  >
-                    {statusLabels[featured.status].label}
-                  </span>
-                  <span className="text-xs text-text-muted">
-                    First product · Shipping now
-                  </span>
-                </div>
-                <h3 className="text-2xl font-bold text-text-primary">
-                  {featured.name}
-                </h3>
-                <p className="mt-1 text-sm font-medium text-accent-orange">
-                  {featured.tagline}
-                </p>
-                <p className="mt-2 max-w-xl text-sm text-text-muted">
-                  {featured.description}
-                </p>
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {featured.highlights.map((h) => (
-                    <li key={h}>
-                      <TechChip accent>{h}</TechChip>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              {featured.href && (
-                <a
-                  href={featured.href}
-                  className="inline-flex items-center gap-2 border border-accent-orange/40 bg-accent-orange/10 px-4 py-2 text-sm font-medium text-accent-orange transition-colors hover:bg-accent-orange/20"
-                  style={{
-                    clipPath:
-                      "polygon(0 8px, 8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%)",
-                  }}
-                >
-                  View app
-                  <ArrowRight weight="fill" size={16} />
-                </a>
-              )}
-            </div>
-          </TechCard>
-        )}
-
-        <div className="grid gap-5 sm:grid-cols-2">
-          {others.map((product) => {
+        <div className="grid gap-6 sm:grid-cols-2 lg:gap-8">
+          {studioProjects.map((product, index) => {
             const Icon = productIconMap[product.icon];
-            const status = statusLabels[product.status];
 
             return (
-              <TechCard key={product.id} as="article" innerClassName="p-5">
-                <div className="mb-4 flex items-start justify-between gap-3">
-                  <IconBadge icon={Icon} size="md" />
-                  <span
-                    className={`shrink-0 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${status.className}`}
-                    style={{
-                      clipPath:
-                        "polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px)",
-                    }}
-                  >
-                    {status.label}
-                  </span>
+              <motion.article
+                key={product.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                whileInView={
+                  prefersReducedMotion ? undefined : { opacity: 1, y: 0 }
+                }
+                viewport={{ once: true, amount: 0.25 }}
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0 }
+                    : {
+                        duration: 0.55,
+                        delay: index * 0.08,
+                        ease: CALM_EASE,
+                      }
+                }
+                className="flex flex-col justify-between rounded-2xl border border-white/[0.06] bg-white/[0.025] p-8 transition-colors duration-200 hover:bg-white/[0.045] sm:p-10"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-4">
+                    <Icon
+                      weight="duotone"
+                      size={24}
+                      className="text-[#ff8a00]"
+                      aria-hidden
+                    />
+                    <span className="font-mono text-xs text-[#8b8b94]">
+                      In development
+                    </span>
+                  </div>
+
+                  <h3 className="mt-7 text-xl font-semibold leading-[1.25] tracking-[-0.02em] text-[#f5f5f4] sm:text-2xl">
+                    {product.name}
+                  </h3>
+                  <p className="mt-1.5 text-sm font-medium text-[#d4d4d8]">
+                    {product.tagline}
+                  </p>
+                  <p className="mt-4 max-w-md text-[15px] leading-[1.7] text-[#a1a1aa]">
+                    {product.description}
+                  </p>
                 </div>
-                <h3 className="text-lg font-bold text-text-primary">
-                  {product.name}
-                </h3>
-                <p className="mt-1 text-xs font-medium text-accent-orange">
-                  {product.tagline}
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-text-muted">
-                  {product.description}
-                </p>
-              </TechCard>
+
+                {product.highlights.length > 0 && (
+                  <p className="mt-8 font-mono text-xs text-[#71717a]">
+                    {product.highlights.join(" · ")}
+                  </p>
+                )}
+              </motion.article>
             );
           })}
         </div>

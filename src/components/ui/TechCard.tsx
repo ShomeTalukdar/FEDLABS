@@ -13,9 +13,15 @@ type TechCardProps = {
 };
 
 const sizeClasses: Record<TechCardSize, string> = {
-  sm: "p-4 rounded-2xl",
-  md: "p-5 rounded-[26px]",
-  lg: "p-7 rounded-[32px]",
+  sm: "rounded-lg",
+  md: "rounded-xl",
+  lg: "rounded-2xl",
+};
+
+const fallbackInnerPadding: Record<TechCardSize, string> = {
+  sm: "p-4",
+  md: "p-5",
+  lg: "p-7",
 };
 
 /* local cn helper */
@@ -34,66 +40,28 @@ export function TechCard({
   return (
     <Component
       className={cn(
-        `
-          group
-          relative
-          overflow-hidden
-          border
-          border-white/[0.06]
-          bg-[#0B0B0B]
-          transition-all
-          duration-300
-        `,
-        variant === "featured" &&
-          `
-            border-[#FF6200]/20
-            bg-[linear-gradient(180deg,#101010_0%,#0B0B0B_100%)]
-          `,
+        "group relative overflow-hidden border bg-[#111113] transition-colors duration-200",
+        variant === "featured"
+          ? "border-[#ff6200]/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_16px_40px_-24px_rgba(0,0,0,0.8)] hover:border-[#ff6200]/45"
+          : "border-white/[0.08] hover:border-white/15",
         sizeClasses[size],
         className
       )}
     >
-
-      {/* top line */}
-      <div
-        className="
-          pointer-events-none
-          absolute
-          inset-x-0
-          top-0
-          h-px
-          bg-gradient-to-r
-          from-transparent
-          via-white/15
-          to-transparent
-        "
-      />
-
-      {/* featured orange blur */}
-      {variant === "featured" && (
-        <div
-          className="
-            pointer-events-none
-            absolute
-            -right-20
-            -top-20
-            h-40
-            w-40
-            rounded-full
-            bg-[#FF6200]/10
-            blur-3xl
-          "
-        />
-      )}
-
-      {/* content */}
+      {/* Subtle top hairline light catch */}
       <div
         className={cn(
-          `
-            relative
-            z-10
-          `,
-          innerClassName
+          "pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent to-transparent",
+          variant === "featured" ? "via-[#ff8a00]/45" : "via-white/[0.12]"
+        )}
+        aria-hidden
+      />
+
+      {/* Content */}
+      <div
+        className={cn(
+          "relative z-10",
+          innerClassName || fallbackInnerPadding[size]
         )}
       >
         {children}
@@ -116,28 +84,10 @@ export function TechChip({
   return (
     <span
       className={cn(
-        `
-          inline-flex
-          items-center
-          rounded-full
-          border
-          px-3
-          py-1.5
-          text-[11px]
-          font-medium
-          tracking-wide
-        `,
-          accent
-            ? `
-                border-[#FF6200]/20
-                bg-[#FF6200]/10
-                text-[#FFAE43]
-              `
-            : `
-                border-white/10
-                bg-white/10
-                text-neutral-400
-              `,
+        "inline-flex items-center rounded-md border px-2.5 py-1 font-sans text-xs font-medium leading-none tracking-normal",
+        accent
+          ? "border-[#ff6200]/30 bg-[#ff6200]/[0.08] text-[#ffae43]"
+          : "border-white/[0.08] bg-white/[0.03] text-[#a1a1aa]",
         className
       )}
     >

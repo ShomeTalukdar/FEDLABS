@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
-  TrendUp,
   Clock,
   Tag,
   FilmSlate,
@@ -141,10 +140,8 @@ export function TrendsView() {
   return (
     <div>
       <PageHeader
-        eyebrow="All platforms"
-        title="Trend intelligence"
-        icon={TrendUp}
-        description="Trends are platform-specific: a format that wins on YouTube is not the one that wins on Instagram. Discovery runs on the platforms that expose trend data - YouTube and Reddit - and the per-platform advice below then says what to do with it everywhere else. Nothing is averaged across platforms."
+        title="Trends"
+        description="Live YouTube and Reddit trend intelligence paired with per-platform creative recommendations."
         action={
           <label className="flex items-center gap-2 text-xs">
             <span className="dash-label">Region</span>

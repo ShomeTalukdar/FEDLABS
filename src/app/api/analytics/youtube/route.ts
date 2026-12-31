@@ -20,7 +20,7 @@ export async function GET() {
   }
 
   try {
-    const userId = getCurrentUserId();
+    const userId = await getCurrentUserId();
     const connections = await listConnections(userId);
     const youtube = connections.find(
       (c) => c.platform === "youtube" && c.status === "connected"

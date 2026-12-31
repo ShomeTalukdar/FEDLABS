@@ -235,16 +235,48 @@ export function ConnectionsView() {
   return (
     <div className="pb-10">
       <header className="mb-6">
-        <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-          <span className="text-gradient">Multi-Platform</span>{" "}
-          <span className="text-white">Connect</span>
+        <h1 className="font-display text-2xl font-semibold tracking-[-0.03em] text-[#f5f5f4]">
+          Connections
         </h1>
-        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-white/55">
-          Connect YouTube, Facebook, Reddit, X, LinkedIn and Instagram
-          accounts, see exactly what each one is allowed to do, and keep them
-          authorized from a single place.
+        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#a1a1aa]">
+          Connect YouTube, Facebook, Reddit, X, LinkedIn, and Instagram accounts
+          and manage OAuth permissions in one place.
         </p>
       </header>
+
+      {!loading && readiness && !readiness.core.database && (
+        <div
+          role="status"
+          className="mb-4 flex items-start gap-2.5 rounded-xl border border-[var(--status-warn)]/30 bg-[var(--status-warn)]/[0.08] p-3.5"
+        >
+          <Warning
+            weight="fill"
+            size={16}
+            className="mt-px shrink-0 text-[var(--status-warn)]"
+            aria-hidden="true"
+          />
+          <div className="min-w-0 flex-1 text-sm text-white/75">
+            <p className="font-semibold text-white">
+              PostgreSQL storage is not configured
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed text-white/65">
+              Workspace features run on SQLite (<code className="font-mono text-white/85">DATABASE_URL</code>), while Multi-Platform Connect and Reddit automation require PostgreSQL. Set{" "}
+              <code className="font-mono text-white/85">POSTGRES_URL</code> in{" "}
+              <code className="font-mono text-white/85">.env.local</code>, run{" "}
+              <code className="font-mono text-white/85">npm run db:migrate</code>, and restart the server.
+              {readiness.core.missingEnv.length > 0 && (
+                <>
+                  {" "}Missing core variables:{" "}
+                  <code className="font-mono text-white/85">
+                    {readiness.core.missingEnv.join(", ")}
+                  </code>
+                  .
+                </>
+              )}
+            </p>
+          </div>
+        </div>
+      )}
 
       {result && (
         <div

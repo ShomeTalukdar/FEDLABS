@@ -48,7 +48,8 @@ import {
   Loader2,
   X,
 } from "lucide-react";
-import { cn, formatRelativeTime, getStatusColor, getPlatformIcon } from "@/lib/utils";
+import { PlatformLogo } from "@/components/connections/PlatformLogo";
+import { cn, formatRelativeTime, getStatusColor } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 interface Post {
@@ -473,12 +474,6 @@ export function ContentList({
                 ))}
               </SelectContent>
             </Select>
-            {canCreate && (
-              <Button onClick={openCreate} className="shrink-0">
-                <Plus className="mr-2 h-4 w-4" />
-                New Post
-              </Button>
-            )}
           </div>
         </div>
       </div>
@@ -550,9 +545,10 @@ export function ContentList({
                             {platforms.map((p: string) => (
                               <span
                                 key={p}
-                                className="flex items-center gap-1 px-2 py-0.5 rounded bg-white/10"
+                                className="inline-flex items-center gap-1.5 rounded border border-white/[0.08] bg-[#17171a] px-2 py-0.5 font-mono text-[11px] text-[#d4d4d8]"
                               >
-                                {getPlatformIcon(p)} {p}
+                                <PlatformLogo platform={p} size={12} />
+                                {p}
                               </span>
                             ))}
                           </div>
@@ -790,13 +786,14 @@ export function ContentList({
                       })
                     }
                     className={cn(
-                      "px-3 py-1.5 rounded-lg text-sm font-medium transition-colors",
+                      "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors border",
                       formData.platforms.includes(p)
-                        ? "bg-accent-orange text-white"
-                        : "bg-white/10 text-white/70 hover:bg-white/20"
+                        ? "border-[#ff6200] bg-[#ff6200] text-[#09090b] font-semibold"
+                        : "border-white/[0.08] bg-[#17171a] text-[#d4d4d8] hover:border-white/[0.16]"
                     )}
                   >
-                    {getPlatformIcon(p)} {p}
+                    <PlatformLogo platform={p} size={14} />
+                    {p}
                   </button>
                 ))}
               </div>
@@ -821,7 +818,8 @@ export function ContentList({
                         className="rounded border-white/20"
                       />
                       <span className="flex items-center gap-2 text-sm">
-                        {getPlatformIcon(account.platform)} {account.accountName}
+                        <PlatformLogo platform={account.platform} size={15} />
+                        {account.accountName}
                       </span>
                     </label>
                   ))}
@@ -920,13 +918,14 @@ export function ContentList({
                       })
                     }
                     className={cn(
-                      "px-3 py-1.5 rounded-lg text-sm font-medium transition-colors",
+                      "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors border",
                       formData.platforms.includes(p)
-                        ? "bg-accent-orange text-white"
-                        : "bg-white/10 text-white/70 hover:bg-white/20"
+                        ? "border-[#ff6200] bg-[#ff6200] text-[#09090b] font-semibold"
+                        : "border-white/[0.08] bg-[#17171a] text-[#d4d4d8] hover:border-white/[0.16]"
                     )}
                   >
-                    {getPlatformIcon(p)} {p}
+                    <PlatformLogo platform={p} size={14} />
+                    {p}
                   </button>
                 ))}
               </div>

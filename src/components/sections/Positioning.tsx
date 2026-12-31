@@ -1,41 +1,75 @@
+"use client";
+
+import { motion, useReducedMotion } from "framer-motion";
 import { pillars } from "@/lib/content";
-import { TechCard } from "@/components/ui/TechCard";
+
+const CALM_EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Positioning() {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <section
       id="about"
-      className="border-t border-border-glass bg-page-bg px-4 py-20 sm:px-6 lg:px-8"
+      className="bg-transparent px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-36"
     >
       <div className="mx-auto max-w-7xl">
-        <div className="mb-12 max-w-2xl">
-          <p className="eyebrow text-text-muted">
-            About FED Labs
-          </p>
-          <h2 className="mt-2 text-3xl font-bold sm:text-4xl">
-            The engineering arm of{" "}
-            <span className="text-gradient">FED Society</span>
-          </h2>
-          <div className="section-heading-line mt-4" />
-          <p className="mt-4 text-lg leading-relaxed text-text-muted">
-            We are not a generic dev shop - we build for real founder communities,
-            with live event data, real startups, and real execution constraints
-            in mind.
-          </p>
-        </div>
+        <div className="grid gap-14 lg:grid-cols-[0.95fr_1.05fr] lg:gap-24">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+            whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : { duration: 0.55, ease: CALM_EASE }
+            }
+            className="lg:sticky lg:top-24 lg:self-start"
+          >
+            <p className="font-mono text-xs font-medium tracking-[0.12em] text-[#8b8b94] uppercase">
+              About FED Labs
+            </p>
+            <h2 className="mt-4 text-[clamp(1.875rem,3.4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-[#f5f5f4]">
+              The engineering studio behind{" "}
+              <span className="text-[#ff8a00]">Unify</span>
+            </h2>
+            <p className="mt-5 max-w-md text-base leading-[1.7] text-[#a1a1aa]">
+              Built inside FED Society for real founder communities — focused on
+              practical software that removes marketing friction rather than
+              adding another dashboard.
+            </p>
+          </motion.div>
 
-        <div className="grid gap-5 md:grid-cols-3">
-          {pillars.map((pillar) => (
-            <TechCard key={pillar.title} as="article" innerClassName="p-6">
-              <h3 className="text-xl font-bold text-text-primary">
-                {pillar.title}{" "}
-                <span className="text-gradient">{pillar.highlight}</span>
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-text-muted">
-                {pillar.description}
-              </p>
-            </TechCard>
-          ))}
+          <ol className="divide-y divide-white/[0.06]">
+            {pillars.map((pillar, index) => (
+              <motion.li
+                key={pillar.title}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                whileInView={
+                  prefersReducedMotion ? undefined : { opacity: 1, y: 0 }
+                }
+                viewport={{ once: true, amount: 0.25 }}
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0 }
+                    : {
+                        duration: 0.55,
+                        delay: index * 0.08,
+                        ease: CALM_EASE,
+                      }
+                }
+                className="py-8 first:pt-0 last:pb-0"
+              >
+                <h3 className="text-xl font-semibold leading-[1.25] tracking-[-0.02em] text-[#f5f5f4] sm:text-2xl">
+                  <span className="text-[#a1a1aa]">{pillar.title}</span>{" "}
+                  {pillar.highlight}
+                </h3>
+                <p className="mt-3 max-w-lg text-[15px] leading-[1.7] text-[#a1a1aa]">
+                  {pillar.description}
+                </p>
+              </motion.li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>

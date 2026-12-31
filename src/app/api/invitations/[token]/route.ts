@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getActiveSession } from '@/lib/local-founder';
 import { prisma } from '@/lib/prisma';
 import { createActivityLog, createNotification, notifyWorkspaceMembers } from '@/lib/auth-utils';
 import {
@@ -85,10 +84,7 @@ export async function POST(
   { params }: { params: Promise<{ token: string }> }
 ) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id || !session.user.email) {
-      return NextResponse.json({ error: 'Unauthorized. Please sign in first.' }, { status: 401 });
-    }
+    const session = await getActiveSession();
 
     const { token } = await params;
     const { action } = await request.json();
@@ -117,13 +113,6 @@ export async function POST(
         data: { status: 'EXPIRED' },
       });
       return NextResponse.json({ error: 'Invitation has expired' }, { status: 400 });
-    }
-
-    if (invitation.email.toLowerCase() !== session.user.email.toLowerCase()) {
-      return NextResponse.json(
-        { error: `This invitation was sent to ${invitation.email}. Please sign in with that email address.` },
-        { status: 403 }
-      );
     }
 
     if (action === 'reject') {

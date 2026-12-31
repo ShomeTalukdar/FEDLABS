@@ -1,7 +1,6 @@
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getActiveSession } from '@/lib/local-founder';
 import { prisma } from '@/lib/prisma';
 import { hasWorkspacePermission } from '@/lib/rbac';
 import {
@@ -25,12 +24,7 @@ export async function GET(
     return NextResponse.json({ error: 'Unsupported OAuth platform' }, { status: 400 });
   }
 
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
-    const signInUrl = new URL('/auth/signin', request.url);
-    signInUrl.searchParams.set('callbackUrl', request.nextUrl.pathname + request.nextUrl.search);
-    return NextResponse.redirect(signInUrl);
-  }
+  const session = await getActiveSession();
 
   if (!workspaceId) {
     return NextResponse.json({ error: 'workspaceId is required' }, { status: 400 });

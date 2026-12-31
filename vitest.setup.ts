@@ -133,6 +133,8 @@ vi.mock('next-auth/react', () => ({
 vi.mock('@/hooks/use-toast', () => ({
   useToast: () => ({
     toast: vi.fn(),
+    toasts: [],
+    dismiss: vi.fn(),
   }),
 }));
 
@@ -141,7 +143,7 @@ vi.mock('@/lib/prisma', () => ({
     user: { findUnique: vi.fn() },
     workspace: { findUnique: vi.fn() },
     workspaceMember: { findUnique: vi.fn(), findMany: vi.fn() },
-    contentPost: { findUnique: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn(), count: vi.fn() },
+    contentPost: { findUnique: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn(), updateMany: vi.fn(), delete: vi.fn(), count: vi.fn() },
     socialAccount: { findUnique: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
     scheduledJob: { findMany: vi.fn(), update: vi.fn(), updateMany: vi.fn(), create: vi.fn(), upsert: vi.fn() },
     publishedPost: { findFirst: vi.fn(), create: vi.fn() },
@@ -190,7 +192,7 @@ const mockPrisma = {
     createMany: vi.fn(),
     deleteMany: vi.fn(),
   },
-  contentPost: { findUnique: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn(), count: vi.fn() },
+  contentPost: { findUnique: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn(), updateMany: vi.fn(), delete: vi.fn(), count: vi.fn() },
   socialAccount: { findUnique: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
   scheduledJob: { findMany: vi.fn(), update: vi.fn(), updateMany: vi.fn(), create: vi.fn(), upsert: vi.fn() },
   publishedPost: { findFirst: vi.fn(), create: vi.fn() },
@@ -203,6 +205,15 @@ const mockPrisma = {
   postComment: { create: vi.fn(), findMany: vi.fn() },
   role: { findUnique: vi.fn(), findMany: vi.fn(), createMany: vi.fn() },
   permission: { upsert: vi.fn() },
+  unifyThread: { findUnique: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
+  unifyMessage: { findUnique: vi.fn(), findMany: vi.fn(), create: vi.fn(), deleteMany: vi.fn() },
+  unifyPendingAction: {
+    findUnique: vi.fn(),
+    findMany: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    updateMany: vi.fn(),
+  },
   $transaction: vi.fn((cb) => cb(mockPrisma)),
 };
 

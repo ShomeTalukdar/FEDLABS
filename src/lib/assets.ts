@@ -1,6 +1,6 @@
 /**
- * Static assets under fed-labs/public.
- * Synced from frontend/public/images/
+ * Static assets under public/.
  */
-export const UNIFY_LOGO_PATH = "/images/unifylogo.png";
-export const HERO_BG_PATH = "/images/bghero.png";
+export const FED_LOGO_PATH = "/images/fed-logo.webp";
+export const UNIFY_LOGO_PATH = "/images/unifylogo.svg";
+export const HERO_BG_PATH = "/images/bghero.webp";

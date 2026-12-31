@@ -1,18 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useSession, signOut } from "next-auth/react";
 import {
-  CheckCircle2,
+  ArrowsClockwise,
+  CheckCircle,
+  CircleNotch,
   Clock,
-  Loader2,
-  LogOut,
-  MailCheck,
-  RotateCw,
+  EnvelopeSimpleOpen,
   ShieldCheck,
-} from "lucide-react";
+  WarningCircle,
+} from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -49,7 +47,6 @@ export default function InvitePage() {
   const params = useParams();
   const router = useRouter();
   const token = params.token as string;
-  const { data: session, status: sessionStatus } = useSession();
 
   const [invitation, setInvitation] = useState<InvitationData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -202,7 +199,7 @@ export default function InvitePage() {
         throw new Error(data.error || "Invalid verification code");
       }
 
-      setOtpSuccess(data.message || "Email verified! You can now sign in or join your team.");
+      setOtpSuccess(data.message || "Email verified! You can now join your team.");
       setInvitation((prev) =>
         prev
           ? {
@@ -289,20 +286,22 @@ export default function InvitePage() {
 
   if (loading) {
     return (
-      <div className="prototype-canvas min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-accent-orange border-t-transparent" />
+      <div className="min-h-screen bg-[#09090b] flex items-center justify-center">
+        <CircleNotch size={36} className="animate-spin text-[#ff6200]" />
       </div>
     );
   }
 
   if (rejected) {
     return (
-      <div className="prototype-canvas min-h-screen flex items-center justify-center px-4">
-        <Card className="w-full max-w-md bg-surface border-white/10">
+      <div className="min-h-screen bg-[#09090b] text-[#f4f4f5] flex items-center justify-center px-4">
+        <Card className="w-full max-w-md border-white/[0.08] bg-[#111113]">
           <CardContent className="pt-6 text-center space-y-4">
-            <UnifyLogo size={48} className="mx-auto" />
-            <CardTitle className="font-display text-2xl">Invitation Declined</CardTitle>
-            <CardDescription>
+            <UnifyLogo size={44} className="mx-auto" />
+            <CardTitle className="font-display text-2xl tracking-[-0.03em]">
+              Invitation Declined
+            </CardTitle>
+            <CardDescription className="text-[#a1a1aa]">
               You have declined the invitation to join{" "}
               <span className="text-white font-medium">{invitation?.workspace.name}</span>.
             </CardDescription>
@@ -317,19 +316,21 @@ export default function InvitePage() {
 
   if (error && !invitation) {
     return (
-      <div className="prototype-canvas min-h-screen flex items-center justify-center px-4">
-        <Card className="w-full max-w-md bg-surface border-white/10">
+      <div className="min-h-screen bg-[#09090b] text-[#f4f4f5] flex items-center justify-center px-4">
+        <Card className="w-full max-w-md border-white/[0.08] bg-[#111113]">
           <CardContent className="pt-6">
             <div className="text-center space-y-3">
-              <UnifyLogo size={48} className="mx-auto mb-2" />
-              <CardTitle className="font-display text-2xl">Invitation Unavailable</CardTitle>
-              <CardDescription>{error}</CardDescription>
+              <UnifyLogo size={44} className="mx-auto mb-2" />
+              <CardTitle className="font-display text-2xl tracking-[-0.03em]">
+                Invitation Unavailable
+              </CardTitle>
+              <CardDescription className="text-[#a1a1aa]">{error}</CardDescription>
               <Button
                 variant="outline"
                 className="mt-4 w-full"
-                onClick={() => router.push("/auth/signin")}
+                onClick={() => router.push("/dashboard")}
               >
-                Go to Sign In
+                Go to Dashboard
               </Button>
             </div>
           </CardContent>
@@ -341,63 +342,63 @@ export default function InvitePage() {
   if (!invitation) return null;
 
   const isExpired = new Date(invitation.expiresAt) <= new Date();
-  const callbackPath = `/invite/${token}`;
-  const encodedCallback = encodeURIComponent(callbackPath);
-  const encodedEmail = encodeURIComponent(invitation.email);
-  const sessionEmail = session?.user?.email?.toLowerCase() || null;
-  const targetEmail = invitation.email.toLowerCase();
-  const isAuthenticated = sessionStatus === "authenticated" && !!sessionEmail;
-  const isEmailMatch = isAuthenticated && sessionEmail === targetEmail;
   const isOtpExpired = !invitation.otpExpiresAt || otpSecondsLeft <= 0;
 
-  // Dedicated Step 1: Email OTP Verification Screen
+  // Step 1: Email OTP Verification Screen
   if (!invitation.otpVerified) {
     return (
-      <div className="prototype-canvas min-h-screen flex items-center justify-center px-4 py-10">
-        <Card className="w-full max-w-md bg-surface border-white/10 shadow-2xl">
+      <div className="min-h-screen bg-[#09090b] text-[#f4f4f5] flex items-center justify-center px-4 py-10">
+        <Card className="w-full max-w-md border-white/[0.08] bg-[#111113] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.85)]">
           <CardHeader className="text-center space-y-2">
-            <UnifyLogo size={48} className="mx-auto mb-2" />
-            <div className="inline-flex items-center justify-center gap-1.5 mx-auto rounded-full border border-accent-orange/30 bg-accent-orange/10 px-3 py-1 text-xs font-medium text-accent-orange">
-              <MailCheck className="h-3.5 w-3.5" />
+            <UnifyLogo size={44} className="mx-auto mb-2" />
+            <div className="inline-flex items-center justify-center gap-1.5 mx-auto rounded-full border border-[#ff6200]/30 bg-[#ff6200]/10 px-3 py-1 font-mono text-[11px] font-medium text-[#ff9a52]">
+              <EnvelopeSimpleOpen size={14} weight="fill" />
               <span>Team Invitation Security Check</span>
             </div>
-            <CardTitle className="font-display text-2xl pt-1">Verify Your Email</CardTitle>
-            <CardDescription className="text-white/65">
+            <CardTitle className="font-display text-2xl tracking-[-0.03em] pt-1">
+              Verify Your Email
+            </CardTitle>
+            <CardDescription className="text-[#a1a1aa]">
               We&apos;ve sent a 6-digit verification code to your registered email address.
             </CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-5">
-            <div className="rounded-xl border border-white/10 bg-black/30 p-3.5 text-center space-y-1">
-              <p className="text-xs text-white/50">Verification email sent to</p>
-              <p className="font-mono text-sm font-semibold text-white">
+            <div className="rounded-xl border border-white/[0.08] bg-[#09090b] p-3.5 text-center space-y-1">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#71717a]">
+                Verification email sent to
+              </p>
+              <p className="font-mono text-sm font-semibold text-[#f4f4f5]">
                 {invitation.maskedEmail || invitation.email}
               </p>
-              <p className="text-xs text-white/50">
+              <p className="text-xs text-[#a1a1aa]">
                 Joining{" "}
-                <span className="text-white/80 font-medium">{invitation.workspace.name}</span> as{" "}
-                <span className="text-accent-orange font-medium">
+                <span className="text-white font-medium">{invitation.workspace.name}</span> as{" "}
+                <span className="text-[#ff9a52] font-medium">
                   {invitation.role.replace(/_/g, " ")}
                 </span>
               </p>
             </div>
 
             {isExpired ? (
-              <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-3.5 text-sm text-yellow-200 text-center">
-                This invitation has expired. Ask a workspace admin to resend your invitation.
+              <div className="flex items-start gap-2 rounded-lg border border-amber-400/30 bg-amber-400/10 p-3.5 text-sm text-amber-200">
+                <WarningCircle size={16} weight="fill" className="mt-0.5 shrink-0" />
+                <span>
+                  This invitation has expired. Ask a workspace admin to resend your invitation.
+                </span>
               </div>
             ) : (
               <form onSubmit={handleVerifyOtp} className="space-y-5">
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-white/60 font-medium">Enter 6-digit code</span>
+                    <span className="text-[#a1a1aa] font-medium">Enter 6-digit code</span>
                     <span
                       className={cn(
-                        "inline-flex items-center gap-1 font-mono",
-                        isOtpExpired ? "text-red-400" : "text-white/70"
+                        "inline-flex items-center gap-1 font-mono tabular-nums",
+                        isOtpExpired ? "text-rose-400" : "text-[#a1a1aa]"
                       )}
                     >
-                      <Clock className="h-3.5 w-3.5" />
+                      <Clock size={13} weight="fill" />
                       {isOtpExpired
                         ? "Code expired"
                         : `Expires in ${formatCountdown(otpSecondsLeft)}`}
@@ -427,14 +428,14 @@ export default function InvitePage() {
                         onPaste={handleDigitPaste}
                         onFocus={(e) => e.target.select()}
                         className={cn(
-                          "h-12 sm:h-14 w-full rounded-xl border bg-black/40 text-center font-mono text-xl sm:text-2xl font-bold text-white transition-all",
-                          "focus:outline-none focus:ring-2 focus:ring-accent-orange focus:border-accent-orange",
+                          "h-12 sm:h-14 w-full rounded-xl border bg-[#09090b] text-center font-mono text-xl sm:text-2xl font-bold tabular-nums text-[#f4f4f5] transition-all",
+                          "focus:outline-none focus:ring-2 focus:ring-[#ff6200] focus:border-[#ff6200]",
                           "disabled:opacity-50",
                           otpError
-                            ? "border-red-500/50"
+                            ? "border-rose-500/50"
                             : digit
-                              ? "border-accent-orange/60"
-                              : "border-white/15"
+                              ? "border-[#ff6200]/65"
+                              : "border-white/[0.12]"
                         )}
                       />
                     ))}
@@ -444,29 +445,31 @@ export default function InvitePage() {
                 {otpError && (
                   <div
                     role="alert"
-                    className="rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-red-300"
+                    className="flex items-start gap-2 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-rose-300"
                   >
-                    {otpError}
+                    <WarningCircle size={15} weight="fill" className="mt-0.5 shrink-0" />
+                    <span>{otpError}</span>
                   </div>
                 )}
 
                 {otpSuccess && (
                   <div
                     role="status"
-                    className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-emerald-300"
+                    className="flex items-start gap-2 rounded-lg border border-[#00a888]/35 bg-[#00a888]/12 px-3.5 py-2.5 text-xs sm:text-sm text-[#2dd4b6]"
                   >
-                    {otpSuccess}
+                    <CheckCircle size={15} weight="fill" className="mt-0.5 shrink-0" />
+                    <span>{otpSuccess}</span>
                   </div>
                 )}
 
                 <Button
                   type="submit"
-                  className="w-full"
+                  className="w-full bg-[#ff6200] text-[#09090b] font-semibold hover:bg-[#ff7a26]"
                   disabled={!isOtpComplete || verifyLoading || isOtpExpired}
                 >
                   {verifyLoading ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <CircleNotch size={16} className="mr-2 animate-spin" />
                       Verifying OTP...
                     </>
                   ) : (
@@ -475,25 +478,25 @@ export default function InvitePage() {
                 </Button>
 
                 <div className="flex items-center justify-between gap-2 pt-1 text-xs">
-                  <span className="text-white/50">Didn&apos;t receive the code?</span>
+                  <span className="text-[#71717a]">Didn&apos;t receive the code?</span>
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
                     onClick={handleResendOtp}
                     disabled={resendLoading || cooldownSecondsLeft > 0 || verifyLoading}
-                    className="h-auto px-2 py-1 text-accent-orange hover:text-accent-orange/80 hover:bg-accent-orange/10"
+                    className="h-auto px-2 py-1 font-mono text-[#ff9a52] hover:text-[#ffae43] hover:bg-[#ff6200]/10"
                   >
                     {resendLoading ? (
                       <>
-                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                        <CircleNotch size={13} className="mr-1.5 animate-spin" />
                         Sending...
                       </>
                     ) : cooldownSecondsLeft > 0 ? (
                       `Resend OTP (${cooldownSecondsLeft}s)`
                     ) : (
                       <>
-                        <RotateCw className="mr-1.5 h-3.5 w-3.5" />
+                        <ArrowsClockwise size={13} weight="bold" className="mr-1.5" />
                         Resend OTP
                       </>
                     )}
@@ -507,18 +510,20 @@ export default function InvitePage() {
     );
   }
 
-  // Step 2: Verified Email -> Sign In / Register -> Accept & Join Workspace
+  // Step 2: Verified Email -> Accept & Join Workspace
   return (
-    <div className="prototype-canvas min-h-screen flex items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-lg bg-surface border-white/10 shadow-2xl">
+    <div className="min-h-screen bg-[#09090b] text-[#f4f4f5] flex items-center justify-center px-4 py-12">
+      <Card className="w-full max-w-lg border-white/[0.08] bg-[#111113] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.85)]">
         <CardHeader className="text-center">
-          <UnifyLogo size={48} className="mx-auto mb-4" />
-          <div className="inline-flex items-center justify-center gap-1.5 mx-auto mb-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
-            <CheckCircle2 className="h-3.5 w-3.5" />
+          <UnifyLogo size={44} className="mx-auto mb-4" />
+          <div className="inline-flex items-center justify-center gap-1.5 mx-auto mb-2 rounded-full border border-[#00a888]/35 bg-[#00a888]/12 px-3 py-1 font-mono text-[11px] font-medium text-[#2dd4b6]">
+            <CheckCircle size={14} weight="fill" />
             <span>Email Verified</span>
           </div>
-          <CardTitle className="font-display text-2xl">Workspace Invitation</CardTitle>
-          <CardDescription>
+          <CardTitle className="font-display text-2xl tracking-[-0.03em]">
+            Workspace Invitation
+          </CardTitle>
+          <CardDescription className="text-[#a1a1aa]">
             {invitation.recipientName
               ? `Hi ${invitation.recipientName}, your email is verified and your invite is ready`
               : "Your email is verified and your team invitation is ready"}
@@ -526,56 +531,57 @@ export default function InvitePage() {
         </CardHeader>
         <CardContent className="space-y-6">
           {otpSuccess && (
-            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-emerald-200">
-              {otpSuccess}
+            <div className="flex items-start gap-2 rounded-lg border border-[#00a888]/35 bg-[#00a888]/12 px-3.5 py-2.5 text-xs sm:text-sm text-[#2dd4b6]">
+              <CheckCircle size={15} weight="fill" className="mt-0.5 shrink-0" />
+              <span>{otpSuccess}</span>
             </div>
           )}
 
-          <div className="rounded-xl border border-white/10 bg-black/25 p-4 space-y-3">
+          <div className="rounded-xl border border-white/[0.08] bg-[#09090b] p-4 space-y-3">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-sm text-white/50">Workspace</span>
-              <span className="font-semibold text-white">{invitation.workspace.name}</span>
+              <span className="text-sm text-[#71717a]">Workspace</span>
+              <span className="font-semibold text-[#f4f4f5]">{invitation.workspace.name}</span>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-sm text-white/50">Invited by</span>
-              <span className="font-medium text-white">
+              <span className="text-sm text-[#71717a]">Invited by</span>
+              <span className="font-medium text-[#f4f4f5]">
                 {invitation.sender.name || invitation.sender.email}
               </span>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-sm text-white/50">Verified email</span>
-              <span className="text-sm text-white/80">{invitation.email}</span>
+              <span className="text-sm text-[#71717a]">Verified email</span>
+              <span className="font-mono text-xs text-[#d4d4d8]">{invitation.email}</span>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-sm text-white/50">Assigned role</span>
+              <span className="text-sm text-[#71717a]">Assigned role</span>
               <Badge variant="outline" className={getStatusColor(invitation.role)}>
                 {invitation.role.replace(/_/g, " ")}
               </Badge>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-sm text-white/50">Expires</span>
-              <span className="text-sm text-white/80">
+              <span className="text-sm text-[#71717a]">Expires</span>
+              <span className="font-mono text-xs tabular-nums text-[#d4d4d8]">
                 {new Date(invitation.expiresAt).toLocaleString()}
               </span>
             </div>
           </div>
 
           {invitation.message && (
-            <div className="rounded-xl border-l-2 border-accent-orange bg-white/[0.03] px-4 py-3 text-sm text-white/80 italic">
+            <div className="rounded-xl border-l-2 border-[#ff6200] bg-[#17171a] px-4 py-3 text-sm text-[#d4d4d8] italic">
               &ldquo;{invitation.message}&rdquo;
             </div>
           )}
 
           {invitation.permissionLabels && invitation.permissionLabels.length > 0 && (
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white/50">
-                <ShieldCheck className="h-3.5 w-3.5 text-accent-orange" />
+              <div className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-wider text-[#8b8b94]">
+                <ShieldCheck size={14} weight="fill" className="text-[#ff6200]" />
                 Included Permissions
               </div>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-white/70">
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-[#d4d4d8]">
                 {invitation.permissionLabels.map((label) => (
                   <li key={label} className="flex items-center gap-1.5">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-accent-orange shrink-0" />
+                    <CheckCircle size={14} weight="fill" className="text-[#00a888] shrink-0" />
                     <span>{label}</span>
                   </li>
                 ))}
@@ -584,88 +590,45 @@ export default function InvitePage() {
           )}
 
           {isExpired && (
-            <div className="text-sm text-yellow-300 bg-yellow-500/10 border border-yellow-500/20 p-3 rounded-lg">
-              This invitation has expired. Ask a workspace admin to resend a fresh invitation link.
+            <div className="flex items-start gap-2 text-sm text-amber-200 bg-amber-400/10 border border-amber-400/30 p-3 rounded-lg">
+              <WarningCircle size={16} weight="fill" className="mt-0.5 shrink-0" />
+              <span>
+                This invitation has expired. Ask a workspace admin to resend a fresh invitation link.
+              </span>
             </div>
           )}
 
           {error && (
-            <div className="text-sm text-red-300 bg-red-500/10 border border-red-500/20 p-3 rounded-lg">
-              {error}
+            <div className="flex items-start gap-2 text-sm text-rose-300 bg-rose-500/10 border border-rose-500/30 p-3 rounded-lg">
+              <WarningCircle size={16} weight="fill" className="mt-0.5 shrink-0" />
+              <span>{error}</span>
             </div>
           )}
 
-          {sessionStatus === "loading" ? (
-            <div className="flex items-center justify-center py-3 text-sm text-white/60">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Checking your session...
-            </div>
-          ) : !isAuthenticated ? (
-            <div className="space-y-3 pt-1">
-              <div className="rounded-lg border border-white/10 bg-white/[0.03] p-3 text-xs text-white/70">
-                Sign in or create an account with{" "}
-                <span className="font-semibold text-white">{invitation.email}</span> to enter{" "}
-                <span className="font-semibold text-white">{invitation.workspace.name}</span>.
-              </div>
-              <div className="flex flex-col sm:flex-row gap-3">
-                <Button asChild className="flex-1">
-                  <Link href={`/auth/signin?callbackUrl=${encodedCallback}&email=${encodedEmail}`}>
-                    Sign In to Join Team
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" className="flex-1">
-                  <Link href={`/auth/signup?callbackUrl=${encodedCallback}&email=${encodedEmail}`}>
-                    Create Account
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          ) : !isEmailMatch ? (
-            <div className="space-y-3 pt-1">
-              <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-3 text-xs text-yellow-200">
-                You are signed in as <span className="font-semibold">{session?.user?.email}</span>,
-                but this invitation is verified for{" "}
-                <span className="font-semibold">{invitation.email}</span>.
-              </div>
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() =>
-                  signOut({
-                    callbackUrl: `/auth/signin?callbackUrl=${encodedCallback}&email=${encodedEmail}`,
-                  })
-                }
-              >
-                <LogOut className="mr-2 h-4 w-4" />
-                Sign Out &amp; Switch Account
-              </Button>
-            </div>
-          ) : (
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
-              <Button
-                variant="outline"
-                className="flex-1"
-                onClick={() => handleAction("reject")}
-                disabled={actionLoading !== null || isExpired}
-              >
-                {actionLoading === "reject" ? "Rejecting..." : "Reject"}
-              </Button>
-              <Button
-                className="flex-1"
-                onClick={() => handleAction("accept")}
-                disabled={actionLoading !== null || isExpired}
-              >
-                {actionLoading === "accept" ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Joining Team...
-                  </>
-                ) : (
-                  "Accept & Join Workspace"
-                )}
-              </Button>
-            </div>
-          )}
+          <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <Button
+              variant="outline"
+              className="flex-1"
+              onClick={() => handleAction("reject")}
+              disabled={actionLoading !== null || isExpired}
+            >
+              {actionLoading === "reject" ? "Rejecting..." : "Reject"}
+            </Button>
+            <Button
+              className="flex-1 bg-[#ff6200] text-[#09090b] font-semibold hover:bg-[#ff7a26]"
+              onClick={() => handleAction("accept")}
+              disabled={actionLoading !== null || isExpired}
+            >
+              {actionLoading === "accept" ? (
+                <>
+                  <CircleNotch size={16} className="mr-2 animate-spin" />
+                  Joining Team...
+                </>
+              ) : (
+                "Accept & Join Workspace"
+              )}
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </div>

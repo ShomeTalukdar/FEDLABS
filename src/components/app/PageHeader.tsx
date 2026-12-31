@@ -3,12 +3,10 @@
 import { motion, useReducedMotion } from "framer-motion";
 import type { Icon } from "@phosphor-icons/react";
 
-/** Consistent, lightly animated page heading for every dashboard surface. */
+/** Consistent, calm editorial page heading for every Unify workspace surface. */
 export function PageHeader({
-  eyebrow,
   title,
   description,
-  icon: HeaderIcon,
   action,
 }: {
   eyebrow?: string;
@@ -21,24 +19,17 @@ export function PageHeader({
 
   return (
     <motion.div
-      className="mb-6 flex items-start gap-4"
-      initial={reduceMotion ? false : { opacity: 0, y: -8 }}
+      className="mb-6 flex flex-wrap items-end justify-between gap-4"
+      initial={reduceMotion ? false : { opacity: 0, y: -4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
     >
-      {HeaderIcon ? (
-        <span className="dash-icon-chip mt-0.5 shrink-0" aria-hidden="true">
-          <HeaderIcon size={18} weight="fill" />
-        </span>
-      ) : null}
-
       <div className="min-w-0 flex-1">
-        {eyebrow ? <p className="dash-label mb-1">{eyebrow}</p> : null}
-        <h1 className="font-display text-xl font-semibold tracking-tight text-white sm:text-2xl">
+        <h1 className="font-display text-2xl font-semibold tracking-[-0.03em] text-[#f5f5f4]">
           {title}
         </h1>
         {description ? (
-          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[var(--dash-body)]">
+          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#a1a1aa]">
             {description}
           </p>
         ) : null}

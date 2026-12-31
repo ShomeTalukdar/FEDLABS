@@ -1,7 +1,6 @@
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getActiveSession } from '@/lib/local-founder';
 import { prisma } from '@/lib/prisma';
 import { createActivityLog } from '@/lib/auth-utils';
 import { getAppBaseUrl } from '@/lib/email';
@@ -27,10 +26,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string; invitationId: string }> }
 ) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const session = await getActiveSession();
 
     const rl = checkRateLimit(getClientKey(request, `invite-resend:${session.user.id}`), {
       windowMs: 15 * 60 * 1000,
@@ -157,10 +153,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string; invitationId: string }> }
 ) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const session = await getActiveSession();
 
     const { id, invitationId } = await params;
 

@@ -1,37 +1,18 @@
-import { getServerSession } from 'next-auth';
-import { authOptions } from './auth';
 import { prisma } from './prisma';
 import { getAppBaseUrl, sendNotificationEmail } from './email';
+import { getOrCreateDefaultUser } from './local-founder';
 
 export async function getSession() {
-  return await getServerSession(authOptions);
+  const user = await getOrCreateDefaultUser();
+  return { user };
 }
 
 export async function getCurrentUser() {
-  const session = await getSession();
-  if (!session?.user?.id) return null;
-
-  const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: {
-      id: true,
-      email: true,
-      name: true,
-      image: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-  });
-
-  return user;
+  return await getOrCreateDefaultUser();
 }
 
 export async function requireAuth() {
-  const user = await getCurrentUser();
-  if (!user) {
-    throw new Error('Unauthorized');
-  }
-  return user;
+  return await getOrCreateDefaultUser();
 }
 
 export async function getUserWorkspaces(userId: string) {

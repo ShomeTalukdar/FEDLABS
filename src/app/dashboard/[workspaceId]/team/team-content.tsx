@@ -183,19 +183,19 @@ const ROLE_OPTIONS = [
 ] as const;
 
 const AVAILABILITY_OPTIONS = [
-  { value: "AVAILABLE", label: "Available", badgeClass: "bg-green-500/20 text-green-300 border-green-500/30" },
-  { value: "BUSY", label: "Busy", badgeClass: "bg-orange-500/20 text-orange-300 border-orange-500/30" },
-  { value: "AWAY", label: "Away", badgeClass: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30" },
-  { value: "ON_LEAVE", label: "On Leave", badgeClass: "bg-gray-500/20 text-gray-300 border-gray-500/30" },
+  { value: "AVAILABLE", label: "Available", badgeClass: "bg-[#00a888]/12 text-[#2dd4b6] border-[#00a888]/35" },
+  { value: "BUSY", label: "Busy", badgeClass: "bg-[#ff6200]/12 text-[#ff9a52] border-[#ff6200]/35" },
+  { value: "AWAY", label: "Away", badgeClass: "bg-amber-400/10 text-amber-300 border-amber-400/30" },
+  { value: "ON_LEAVE", label: "On Leave", badgeClass: "bg-white/[0.04] text-[#a1a1aa] border-white/[0.12]" },
 ] as const;
 
 const CATEGORIES = [
-  { value: "MEETING", label: "Meeting", color: "#FF6B35" },
-  { value: "TASK", label: "Task", color: "#3B82F6" },
-  { value: "REMINDER", label: "Reminder", color: "#F59E0B" },
-  { value: "DEADLINE", label: "Deadline", color: "#EF4444" },
-  { value: "CALL", label: "Call", color: "#8B5CF6" },
-  { value: "OTHER", label: "Other", color: "#6B7280" },
+  { value: "MEETING", label: "Meeting", color: "#ff6200" },
+  { value: "TASK", label: "Task", color: "#338ced" },
+  { value: "REMINDER", label: "Reminder", color: "#e89c30" },
+  { value: "DEADLINE", label: "Deadline", color: "#e05555" },
+  { value: "CALL", label: "Call", color: "#00a888" },
+  { value: "OTHER", label: "Other", color: "#71717a" },
 ];
 
 const getCategoryInfo = (category: string) =>
@@ -616,8 +616,15 @@ export function TeamContent({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-bold">Team</h2>
-          <p className="text-white/50">Manage workspace members, roles, availability, and upcoming schedules</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#ff6200]">
+            Workspace directory
+          </p>
+          <h2 className="font-display text-2xl font-semibold tracking-[-0.03em] text-[#f4f4f5] mt-0.5">
+            Team
+          </h2>
+          <p className="text-sm text-[#a1a1aa]">
+            Manage workspace members, roles, availability, and upcoming schedules
+          </p>
         </div>
         {canManageMembers && (
           <div className="flex flex-wrap items-center gap-2">
@@ -641,14 +648,14 @@ export function TeamContent({
       </div>
 
       {canManageMembers && (
-        <div className="rounded-xl border border-white/10 bg-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-xl border border-white/[0.08] bg-[#111113] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start sm:items-center gap-3 min-w-0">
             <div
               className={cn(
-                "p-2.5 rounded-lg shrink-0",
+                "flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.08] bg-[#17171a] shrink-0",
                 gmailState.connected
-                  ? "bg-emerald-500/15 text-emerald-300"
-                  : "bg-accent-orange/15 text-accent-orange"
+                  ? "text-[#00a888]"
+                  : "text-[#ff6200]"
               )}
             >
               {gmailState.connected ? (
@@ -659,19 +666,19 @@ export function TeamContent({
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-sm font-medium text-white">
+                <p className="text-sm font-semibold text-[#f4f4f5]">
                   {gmailState.connected ? "Gmail Connected" : "Connect Gmail to Send Invitations"}
                 </p>
                 {gmailState.connected && gmailState.email && (
                   <Badge
                     variant="outline"
-                    className="border-emerald-500/30 bg-emerald-500/10 text-emerald-300 font-normal"
+                    className="border-[#00a888]/35 bg-[#00a888]/12 font-mono text-xs text-[#2dd4b6] font-normal"
                   >
                     {gmailState.email}
                   </Badge>
                 )}
               </div>
-              <p className="text-xs text-white/55 mt-0.5">
+              <p className="text-xs text-[#a1a1aa] mt-0.5">
                 {gmailState.connected
                   ? "Team invitations and 6-digit verification OTPs are dispatched directly from your Gmail via Google Gmail API."
                   : gmailState.lastError ||
@@ -719,7 +726,7 @@ export function TeamContent({
       )}
 
       {/* Tabs */}
-      <div className="border-b border-white/10 overflow-x-auto">
+      <div className="border-b border-white/[0.08] overflow-x-auto">
         <nav className="flex gap-4 min-w-max" role="tablist">
           <button
             role="tab"
@@ -728,11 +735,11 @@ export function TeamContent({
             className={cn(
               "pb-3 px-1 text-sm font-medium border-b-2 transition-colors",
               activeTab === "members"
-                ? "border-accent-orange text-white"
-                : "border-transparent text-white/50 hover:text-white"
+                ? "border-[#ff6200] text-white"
+                : "border-transparent text-[#a1a1aa] hover:text-white"
             )}
           >
-            Members ({members.length})
+            Members <span className="font-mono text-xs tabular-nums text-[#71717a]">({members.length})</span>
           </button>
           <button
             role="tab"
@@ -741,11 +748,14 @@ export function TeamContent({
             className={cn(
               "pb-3 px-1 text-sm font-medium border-b-2 transition-colors",
               activeTab === "schedule"
-                ? "border-accent-orange text-white"
-                : "border-transparent text-white/50 hover:text-white"
+                ? "border-[#ff6200] text-white"
+                : "border-transparent text-[#a1a1aa] hover:text-white"
             )}
           >
-            Upcoming Schedule ({upcomingEvents.length})
+            Upcoming Schedule{" "}
+            <span className="font-mono text-xs tabular-nums text-[#71717a]">
+              ({upcomingEvents.length})
+            </span>
           </button>
           {canManageMembers && (
             <button
@@ -755,11 +765,14 @@ export function TeamContent({
               className={cn(
                 "pb-3 px-1 text-sm font-medium border-b-2 transition-colors",
                 activeTab === "invitations"
-                  ? "border-accent-orange text-white"
-                  : "border-transparent text-white/50 hover:text-white"
+                  ? "border-[#ff6200] text-white"
+                  : "border-transparent text-[#a1a1aa] hover:text-white"
               )}
             >
-              Invitations ({pendingInvitations.length})
+              Invitations{" "}
+              <span className="font-mono text-xs tabular-nums text-[#71717a]">
+                ({pendingInvitations.length})
+              </span>
             </button>
           )}
         </nav>

@@ -101,19 +101,19 @@ export function AnalyticsDashboard() {
   };
 
   return (
-    <div className="unify-app-shell min-h-screen text-white">
-      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#0f1115]/90 backdrop-blur-md">
+    <div className="min-h-screen bg-[#09090b] text-[#f4f4f5]">
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#09090b]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-white/70 transition-colors hover:bg-white/[0.08] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#111113] px-2.5 py-1.5 text-xs font-medium text-[#a1a1aa] transition-colors hover:border-white/[0.16] hover:text-white"
             >
               <ArrowLeft size={14} />
               Home
             </Link>
             <UnifyLogo size={26} showWordmark />
-            <span className="hidden rounded-full border border-[#ff8a00]/30 bg-[#ff8a00]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#ffae43] sm:inline-flex items-center gap-1">
+            <span className="hidden items-center gap-1 rounded-full border border-[#ff6200]/30 bg-[#ff6200]/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#ff9a52] sm:inline-flex">
               <ChartBar weight="fill" size={12} />
               Analytics
             </span>
@@ -122,15 +122,15 @@ export function AnalyticsDashboard() {
           <div className="flex items-center gap-2">
             <Link
               href="/chat"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-white/80 transition-colors hover:bg-white/[0.08] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#d4d4d8] transition-colors hover:border-white/[0.16] hover:text-white"
             >
-              <ChatCircleDots weight="fill" size={15} className="text-[#ffae43]" />
+              <ChatCircleDots weight="fill" size={15} className="text-[#ff6200]" />
               Unify Chat
             </Link>
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#ffae43] to-[#ff6200] px-3 py-1.5 text-xs font-semibold text-black transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#ff6200] px-3 py-1.5 text-xs font-semibold text-[#09090b] transition-colors hover:bg-[#ff7a26]"
             >
               <DownloadSimple weight="bold" size={14} />
               Export CSV
@@ -140,24 +140,23 @@ export function AnalyticsDashboard() {
       </header>
 
       <div className="relative">
-        <div className="unify-main-bg" aria-hidden="true" />
         <main className="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
           <div className="space-y-6">
           {/* Title & Global Filters */}
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="eyebrow text-[#ffae43]">Marketing Intelligence</p>
-              <h1 className="font-display mt-1 text-2xl font-semibold text-white sm:text-3xl">
+              <p className="eyebrow font-mono text-[#ff6200]">Marketing Intelligence</p>
+              <h1 className="font-display mt-1 text-2xl font-semibold tracking-[-0.03em] text-[#f4f4f5] sm:text-3xl">
                 Account & AI Agent Analytics
               </h1>
-              <p className="mt-1 text-sm text-white/55">
+              <p className="mt-1 text-sm text-[#a1a1aa]">
                 Track impressions, replies, engagement, and conversion signals
                 across your connected channels and autonomous agents.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] p-1">
+              <div className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#111113] p-1">
                 {TIME_RANGES.map((range) => (
                   <button
                     key={range.id}
@@ -165,8 +164,8 @@ export function AnalyticsDashboard() {
                     onClick={() => setTimeRange(range.id)}
                     className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                       timeRange === range.id
-                        ? "bg-white/15 text-white"
-                        : "text-white/55 hover:text-white"
+                        ? "bg-white text-[#09090b]"
+                        : "text-[#a1a1aa] hover:text-white"
                     }`}
                   >
                     {range.label}
@@ -174,8 +173,8 @@ export function AnalyticsDashboard() {
                 ))}
               </div>
 
-              <label className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-white/75">
-                <Funnel weight="fill" size={13} className="text-white/45" />
+              <label className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#111113] px-2.5 py-1.5 text-xs text-[#d4d4d8]">
+                <Funnel weight="fill" size={13} className="text-[#71717a]" />
                 <span className="sr-only">Filter by platform</span>
                 <select
                   value={platform}
@@ -186,7 +185,7 @@ export function AnalyticsDashboard() {
                   className="bg-transparent text-xs text-white focus:outline-none"
                 >
                   {PLATFORMS.map((p) => (
-                    <option key={p.id} value={p.id} className="bg-[#0f1115]">
+                    <option key={p.id} value={p.id} className="bg-[#111113]">
                       {p.label}
                     </option>
                   ))}

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
-  ChartLineUp,
   Eye,
   Users,
   FilmSlate,
@@ -91,13 +90,11 @@ export function AnalyticsView() {
   return (
     <div>
       <PageHeader
-        eyebrow="All platforms"
-        title={demo ? "Workspace performance" : "Across your accounts"}
-        icon={ChartLineUp}
+        title="Analytics"
         description={
           demo
-            ? "Every connected account across every platform, in one view. This is the shape the page takes once more than YouTube is wired up - shown here with sample data so the layout can be judged."
-            : "Every account you have connected, measured where the platform allows it and explained where it does not. Nothing here is modelled or estimated - if a value could not be computed, it is absent rather than filled in."
+            ? "Previewing sample cross-platform performance data across connected accounts."
+            : "Live audience and content metrics across every connected account where the platform API reports them."
         }
         action={
           <button

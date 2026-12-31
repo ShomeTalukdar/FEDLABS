@@ -46,8 +46,8 @@ const COPY: Record<
   },
   not_configured: {
     icon: Database,
-    title: "Storage is not configured",
-    body: "DATABASE_URL is not set, so there is nowhere to keep an authorized connection. Set it, run the migration, then connect a channel.",
+    title: "PostgreSQL storage is not configured",
+    body: "POSTGRES_URL is not set, so there is nowhere to keep an authorized connection. Set POSTGRES_URL (a postgres:// connection string), run npm run db:migrate, then connect a channel.",
     cta: { label: "View setup checklist", href: "/dashboard/connections" },
   },
   needs_reauth: {
