@@ -2,13 +2,11 @@
 
 import {
   Check,
-  LinkedinLogo,
   Lock,
-  RedditLogo,
   ShieldCheck,
   UserGear,
-  XLogo,
 } from "@phosphor-icons/react";
+import { PlatformLogo } from "@/components/connections/PlatformLogo";
 import type { ApprovalPlatform, ApprovalTeamMember } from "@/types";
 import { approvalRoleMeta, platformMeta } from "./approvalHelpers";
 
@@ -23,12 +21,6 @@ type PermissionsPanelProps = {
   onTogglePlatformGuardrail: (platform: ApprovalPlatform) => void;
 };
 
-const platformIcons = {
-  reddit: RedditLogo,
-  x: XLogo,
-  linkedin: LinkedinLogo,
-} as const;
-
 export function PermissionsPanel({
   members,
   currentActor,
@@ -40,14 +32,14 @@ export function PermissionsPanel({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-white/[0.02] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#17171a] px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <UserGear weight="fill" size={18} className="text-accent-orange" />
+          <UserGear weight="duotone" size={18} className="text-[#ff6200]" />
           <div>
-            <p className="text-xs font-semibold text-text-primary">
+            <p className="text-xs font-semibold text-[#f4f4f5]">
               Role-based publishing governance
             </p>
-            <p className="text-[11px] text-text-muted">
+            <p className="text-[11px] text-[#a1a1aa]">
               {isAdmin
                 ? "Acting as Admin — assign approval authority and platform checkpoints."
                 : `Acting as ${currentActor.name} (${approvalRoleMeta[currentActor.role].label}) — read-only view. Switch to Admin to edit permissions.`}
@@ -55,7 +47,7 @@ export function PermissionsPanel({
           </div>
         </div>
         {!isAdmin && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-text-muted">
+          <span className="inline-flex items-center gap-1 rounded-full border border-white/[0.12] bg-[#111113] px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-wide text-[#a1a1aa]">
             <Lock weight="fill" size={12} />
             Admin only
           </span>
@@ -63,12 +55,11 @@ export function PermissionsPanel({
       </div>
 
       <div>
-        <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+        <p className="mb-2.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#8b8b94]">
           Pre-publish platform checkpoints
         </p>
         <div className="grid gap-2.5 sm:grid-cols-3">
           {(Object.keys(platformMeta) as ApprovalPlatform[]).map((platform) => {
-            const Icon = platformIcons[platform];
             const required = platformGuardrails[platform];
 
             return (
@@ -79,17 +70,17 @@ export function PermissionsPanel({
                 onClick={() => onTogglePlatformGuardrail(platform)}
                 className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors ${
                   required
-                    ? "border-[#ff8a00]/35 bg-[#ff8a00]/[0.07]"
-                    : "border-white/[0.08] bg-white/[0.02]"
-                } ${isAdmin ? "hover:border-[#ff8a00]/55" : "cursor-not-allowed opacity-70"}`}
+                    ? "border-[#ff6200]/35 bg-[#ff6200]/[0.07]"
+                    : "border-white/[0.08] bg-[#111113]"
+                } ${isAdmin ? "hover:border-[#ff6200]/55" : "cursor-not-allowed opacity-70"}`}
               >
                 <div className="flex items-center gap-2.5">
-                  <Icon weight="fill" size={16} className="text-text-primary" />
+                  <PlatformLogo platform={platform} size={18} />
                   <div>
-                    <p className="text-xs font-semibold text-text-primary">
+                    <p className="text-xs font-semibold text-[#f4f4f5]">
                       {platformMeta[platform].label}
                     </p>
-                    <p className="text-[11px] text-text-muted">
+                    <p className="text-[11px] text-[#a1a1aa]">
                       {required ? "Approval required" : "Auto-publish"}
                     </p>
                   </div>
@@ -97,7 +88,7 @@ export function PermissionsPanel({
                 <span
                   className={`flex h-5 w-5 items-center justify-center rounded border transition-colors ${
                     required
-                      ? "border-[#ff8a00] bg-[#ff8a00] text-black"
+                      ? "border-[#ff6200] bg-[#ff6200] text-[#09090b]"
                       : "border-white/20 bg-transparent text-transparent"
                   }`}
                 >
@@ -110,7 +101,7 @@ export function PermissionsPanel({
       </div>
 
       <div>
-        <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+        <p className="mb-2.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#8b8b94]">
           Team roles &amp; publishing authority
         </p>
         <div className="space-y-2">
@@ -121,20 +112,20 @@ export function PermissionsPanel({
             return (
               <div
                 key={member.id}
-                className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#0a0c10]/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#111113] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-semibold text-text-primary">
+                    <p className="text-sm font-semibold text-[#f4f4f5]">
                       {member.name}
                     </p>
                     <span
-                      className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${roleBadge.className}`}
+                      className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wide ${roleBadge.className}`}
                     >
                       {roleBadge.label}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs text-text-muted">{member.title}</p>
+                  <p className="mt-0.5 text-xs text-[#a1a1aa]">{member.title}</p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -146,8 +137,8 @@ export function PermissionsPanel({
                     }
                     className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
                       member.canApprove
-                        ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-300"
-                        : "border-white/10 bg-white/[0.03] text-white/45"
+                        ? "border-[#00a888]/35 bg-[#00a888]/12 text-[#2dd4b6]"
+                        : "border-white/[0.08] bg-[#17171a] text-[#71717a]"
                     } ${
                       isAdmin && !isMemberAdmin
                         ? "hover:border-white/25"
@@ -166,8 +157,8 @@ export function PermissionsPanel({
                     }
                     className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
                       member.canPublish
-                        ? "border-[#ff8a00]/35 bg-[#ff8a00]/10 text-[#ffae43]"
-                        : "border-white/10 bg-white/[0.03] text-white/45"
+                        ? "border-[#ff6200]/35 bg-[#ff6200]/10 text-[#ff9a52]"
+                        : "border-white/[0.08] bg-[#17171a] text-[#71717a]"
                     } ${
                       isAdmin && !isMemberAdmin
                         ? "hover:border-white/25"

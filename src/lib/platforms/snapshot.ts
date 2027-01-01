@@ -4,6 +4,12 @@ import { CAPABILITIES } from "./capabilities";
 import type { Connection, PlatformId } from "@/types/connections";
 import { getUsableAccessToken, ConnectionNeedsReauthError } from "@/lib/connections/tokens";
 import {
+  fetchOwnPosts,
+  fetchProfile,
+  RedditApiError,
+  type RedditPost,
+} from "@/lib/reddit/api";
+import {
   fetchChannelOverview,
   fetchRecentVideos,
   YouTubeApiError,
@@ -199,6 +205,113 @@ async function xSnapshot(
   };
 }
 
+/**
+ * Reddit: karma from /api/v1/me (identity scope) + recent submissions from
+ * /user/<name>/submitted (optional history scope).
+ */
+async function redditSnapshot(
+  userId: string,
+  connection: Connection
+): Promise<AccountSnapshot> {
+  const base = describe(connection);
+
+  if (!connection.grantedScopes.includes("identity")) {
+    return {
+      ...base,
+      state: "no_analytics",
+      reason:
+        "Reading your Reddit profile needs the identity permission, which was not granted.",
+      remedy: "Reconnect Reddit from Connections and approve the identity scope.",
+      metrics: [],
+      recent: [],
+    };
+  }
+
+  const accessToken = await getUsableAccessToken(userId, connection.id);
+  const { profile } = await fetchProfile(accessToken);
+
+  const hasHistoryScope = connection.grantedScopes.includes("history");
+  let recentPosts: RedditPost[] = [];
+  let historyUnavailableNote: string | null = null;
+
+  if (hasHistoryScope) {
+    try {
+      const own = await fetchOwnPosts(accessToken, profile.username, 25);
+      recentPosts = own.posts;
+    } catch (error) {
+      if (error instanceof RedditApiError && error.status === 429) {
+        historyUnavailableNote = "recent posts temporarily rate-limited by Reddit";
+      } else {
+        console.warn("[snapshot:reddit] recent posts read failed", error);
+        historyUnavailableNote = "recent posts could not be read right now";
+      }
+    }
+  }
+
+  const recentPostsMetricNote = !hasHistoryScope
+    ? "grant history scope to include recent posts"
+    : historyUnavailableNote
+      ? historyUnavailableNote
+      : recentPosts.length > 0
+        ? "in last 25 submissions"
+        : "no recent submissions";
+
+  const reason = !hasHistoryScope
+    ? "Karma loaded. Grant the history scope to also include recent posts."
+    : historyUnavailableNote
+      ? `Karma loaded, but ${historyUnavailableNote}.`
+      : null;
+
+  return {
+    ...base,
+    handle: `u/${profile.username}`,
+    displayName: profile.username,
+    state: "ok",
+    reason,
+    remedy: !hasHistoryScope
+      ? "Reconnect Reddit from Connections with history access to include recent posts."
+      : null,
+    metrics: [
+      {
+        key: "total_karma",
+        label: "Total karma",
+        value: profile.totalKarma,
+        kind: "count",
+        note: null,
+      },
+      {
+        key: "link_karma",
+        label: "Post karma",
+        value: profile.linkKarma,
+        kind: "count",
+        note: null,
+      },
+      {
+        key: "comment_karma",
+        label: "Comment karma",
+        value: profile.commentKarma,
+        kind: "count",
+        note: null,
+      },
+      {
+        key: "recent_posts",
+        label: "Recent posts",
+        value: hasHistoryScope && !historyUnavailableNote ? recentPosts.length : null,
+        kind: "count",
+        note: recentPostsMetricNote,
+      },
+    ],
+    recent: recentPosts.slice(0, 5).map((p) => ({
+      id: p.id,
+      title: p.title || "(untitled post)",
+      publishedAt: p.createdAt,
+      url: p.permalink || null,
+      primaryMetric: p.score,
+      primaryMetricLabel: "score",
+    })),
+  };
+}
+
 /** Shared fields, so every branch reports the account identically. */
 function describe(connection: Connection) {
   return {
@@ -260,6 +373,8 @@ export async function buildAccountSnapshot(
         return await youtubeSnapshot(userId, connection);
       case "x":
         return await xSnapshot(userId, connection);
+      case "reddit":
+        return await redditSnapshot(userId, connection);
       default:
         // The capability table says this platform CAN report, but no fetcher
         // is written yet. Say that plainly rather than implying a platform
@@ -281,6 +396,48 @@ export async function buildAccountSnapshot(
         reason:
           "The stored credentials no longer work - usually because access was revoked on the platform.",
         remedy: "Reconnect this account from Connections.",
+        metrics: [],
+        recent: [],
+      };
+    }
+
+    if (error instanceof RedditApiError) {
+      if (error.status === 401) {
+        return {
+          ...describe(connection),
+          state: "needs_reauth",
+          reason:
+            "Reddit rejected the stored access token — access may have been revoked or expired.",
+          remedy: "Reconnect Reddit from Connections.",
+          metrics: [],
+          recent: [],
+        };
+      }
+
+      if (error.status === 403) {
+        return {
+          ...describe(connection),
+          state: "no_analytics",
+          reason:
+            "Reddit denied access to this account's analytics — required scopes may be missing.",
+          remedy: "Reconnect Reddit from Connections and approve the requested permissions.",
+          metrics: [],
+          recent: [],
+        };
+      }
+
+      const reason =
+        error.status === 429
+          ? error.retryAfterSeconds
+            ? `Reddit's API rate limit is in effect. Try again in ${error.retryAfterSeconds}s.`
+            : "Reddit's API rate limit is in effect. This clears on its own - no action needed."
+          : error.message;
+
+      return {
+        ...describe(connection),
+        state: "error",
+        reason,
+        remedy: null,
         metrics: [],
         recent: [],
       };

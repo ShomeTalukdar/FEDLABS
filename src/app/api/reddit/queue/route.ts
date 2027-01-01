@@ -47,7 +47,7 @@ export async function GET() {
   }
 
   try {
-    const userId = getCurrentUserId();
+    const userId = await getCurrentUserId();
     const [queue, stuck] = await Promise.all([
       listQueue(userId),
       stuckPosts(userId),
@@ -83,8 +83,15 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: "POSTGRES_URL is not set." },
+      { status: 409 }
+    );
+  }
+
   try {
-    const userId = getCurrentUserId();
+    const userId = await getCurrentUserId();
     const connections = await listConnections(userId);
     const reddit = connections.find(
       (c) => c.platform === "reddit" && c.status === "connected"
@@ -154,7 +161,14 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "Missing id." }, { status: 400 });
   }
 
-  const cancelled = await cancelPost(getCurrentUserId(), id);
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: "POSTGRES_URL is not set." },
+      { status: 409 }
+    );
+  }
+
+  const cancelled = await cancelPost(await getCurrentUserId(), id);
 
   return cancelled
     ? NextResponse.json({ ok: true })

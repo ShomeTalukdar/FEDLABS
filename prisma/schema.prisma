@@ -473,3 +473,77 @@ model GmailConnection {
   @@index([email])
   @@index([status])
 }
+
+// --- Unify (AI chat) ---------------------------------------------------------
+// Persistent chat threads for the Unify assistant. workspaceId / userId are the
+// Prisma Workspace / User ids, stored as plain columns (no relation) so these
+// models stay additive and never alter existing tables.
+
+model UnifyThread {
+  id          String   @id @default(cuid())
+  workspaceId String
+  userId      String
+  title       String   @default("New chat")
+  model       String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  messages       UnifyMessage[]
+  pendingActions UnifyPendingAction[]
+
+  @@index([workspaceId, userId, updatedAt])
+}
+
+model UnifyMessage {
+  id            String   @id @default(cuid())
+  threadId      String
+  /// "user" | "assistant" | "tool"
+  role          String
+  content       String
+  /// Assistant tool calls (OpenAI wire format), JSON-encoded.
+  toolCallsJson String?
+  /// For role "tool": the tool_call id this message answers.
+  toolCallId    String?
+  toolName      String?
+  /// UI cards rendered alongside the message, JSON-encoded.
+  uiCardsJson   String?
+  model         String?
+  createdAt     DateTime @default(now())
+
+  thread UnifyThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, createdAt])
+}
+
+model UnifyPendingAction {
+  id          String    @id @default(cuid())
+  threadId    String
+  workspaceId String
+  userId      String
+  toolName    String
+  argsJson    String
+  summary     String
+  previewJson String
+  /// "PENDING" | "EXECUTING" | "EXECUTED" | "REJECTED" | "EXPIRED" | "FAILED"
+  status      String    @default("PENDING")
+  resultJson  String?
+  error       String?
+  expiresAt   DateTime
+  resolvedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  thread UnifyThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId])
+  @@index([workspaceId, status])
+  @@index([expiresAt])
+}
+
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  source    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

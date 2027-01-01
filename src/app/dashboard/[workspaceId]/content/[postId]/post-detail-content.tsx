@@ -36,7 +36,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Plus, MoreHorizontal, Edit, Trash2, Clock, CheckCircle, XCircle, AlertCircle, FileText, Copy, ExternalLink, Loader2, MessageSquare, ArrowRight, Check, X, Calendar, Image } from "lucide-react";
-import { cn, formatRelativeTime, formatDateTime, getStatusColor, getPlatformIcon } from "@/lib/utils";
+import { PlatformLogo } from "@/components/connections/PlatformLogo";
+import { cn, formatRelativeTime, formatDateTime, getStatusColor } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 interface Post {
@@ -405,20 +406,22 @@ export function PostDetailContent({
                     </div>
                   )}
                   <div className="flex flex-wrap items-center gap-3">
-                    <Label className="text-white/50">Platforms:</Label>
+                    <Label className="text-[#a1a1aa]">Platforms:</Label>
                     {platforms.map((p: string) => (
-                      <Badge key={p} variant="outline" className="gap-1">
-                        {getPlatformIcon(p)} {p}
+                      <Badge key={p} variant="outline" className="gap-1.5 border-white/[0.08] bg-[#17171a]">
+                        <PlatformLogo platform={p} size={13} />
+                        {p}
                       </Badge>
                     ))}
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
-                    <Label className="text-white/50">Selected Accounts:</Label>
+                    <Label className="text-[#a1a1aa]">Selected Accounts:</Label>
                     {selectedAccounts.map((accountId: string) => {
                       const account = socialAccounts.find((a) => a.id === accountId);
                       return account ? (
-                        <Badge key={accountId} variant="outline" className="gap-1">
-                          {getPlatformIcon(account.platform)} {account.accountName}
+                        <Badge key={accountId} variant="outline" className="gap-1.5 border-white/[0.08] bg-[#17171a]">
+                          <PlatformLogo platform={account.platform} size={13} />
+                          {account.accountName}
                         </Badge>
                       ) : null;
                     })}
@@ -436,10 +439,10 @@ export function PostDetailContent({
                       <React.Fragment key={step.key}>
                         <div className="flex flex-col items-center">
                            <div className={cn(
-                             "w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium transition-all",
+                             "w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold transition-all",
                              index <= currentStepIndex
-                               ? "bg-accent-orange text-white"
-                               : "bg-white/10 text-white/50"
+                               ? "bg-[#ff6200] text-[#09090b]"
+                               : "bg-[#17171a] border border-white/[0.08] text-[#71717a]"
                            )}>
                             {index <= currentStepIndex ? <Check className="h-5 w-5" /> : index + 1}
                           </div>
@@ -681,7 +684,8 @@ export function PostDetailContent({
                                 className="rounded border-white/20"
                               />
                               <span className="flex items-center gap-2 text-sm">
-                                {getPlatformIcon(account.platform)} {account.accountName}
+                                <PlatformLogo platform={account.platform} size={15} />
+                                {account.accountName}
                               </span>
                             </label>
                           ))}
@@ -885,7 +889,8 @@ export function PostDetailContent({
                         className="rounded border-white/20"
                       />
                       <span className="flex items-center gap-2 text-sm">
-                        {getPlatformIcon(account.platform)} {account.accountName}
+                        <PlatformLogo platform={account.platform} size={15} />
+                        {account.accountName}
                       </span>
                     </label>
                   ))}

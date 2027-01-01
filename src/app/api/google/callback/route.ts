@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getActiveSession } from '@/lib/local-founder';
 import { prisma } from '@/lib/prisma';
 import { createActivityLog } from '@/lib/auth-utils';
 import { encryptToken } from '@/lib/crypto';
@@ -29,12 +28,7 @@ export async function GET(request: NextRequest) {
   const oauthError = searchParams.get('error');
   const oauthErrorDescription = searchParams.get('error_description');
 
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
-    const signInUrl = new URL('/auth/signin', getAppBaseUrl());
-    signInUrl.searchParams.set('callbackUrl', '/dashboard');
-    return NextResponse.redirect(signInUrl);
-  }
+  const session = await getActiveSession();
 
   if (!state) {
     return NextResponse.redirect(

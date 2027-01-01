@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { getCurrentUserId } from "@/lib/auth/current-user";
 import { setPrimaryConnection } from "@/lib/connections/repo";
+import { isDatabaseConfigured } from "@/lib/db/client";
 import { isSameOrigin } from "@/lib/http/same-origin";
 
 export const dynamic = "force-dynamic";
@@ -15,10 +16,17 @@ export async function POST(
     return NextResponse.json({ error: "Cross-site request." }, { status: 403 });
   }
 
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: "PostgreSQL storage is not configured." },
+      { status: 409 }
+    );
+  }
+
   const { id } = await ctx.params;
 
   try {
-    const ok = await setPrimaryConnection(getCurrentUserId(), id);
+    const ok = await setPrimaryConnection(await getCurrentUserId(), id);
     if (!ok) {
       return NextResponse.json({ error: "Not found." }, { status: 404 });
     }

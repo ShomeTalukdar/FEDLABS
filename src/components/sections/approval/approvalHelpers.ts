@@ -13,8 +13,8 @@ export const approvalStatusMeta: Record<
   pending: {
     label: "Pending review",
     badgeClass:
-      "border-[#ff8a00]/35 bg-[#ff8a00]/10 text-[#ffae43]",
-    dotClass: "bg-[#ff8a00]",
+      "border-[#ff6200]/35 bg-[#ff6200]/10 text-[#ff9a52]",
+    dotClass: "bg-[#ff6200]",
   },
   changes_requested: {
     label: "Needs revision",
@@ -25,13 +25,13 @@ export const approvalStatusMeta: Record<
   approved: {
     label: "Approved & scheduled",
     badgeClass:
-      "border-emerald-500/35 bg-emerald-500/10 text-emerald-400",
-    dotClass: "bg-emerald-400",
+      "border-[#00a888]/35 bg-[#00a888]/12 text-[#2dd4b6]",
+    dotClass: "bg-[#00a888]",
   },
   rejected: {
     label: "Rejected",
     badgeClass:
-      "border-rose-500/35 bg-rose-500/10 text-rose-400",
+      "border-rose-500/35 bg-rose-500/10 text-rose-300",
     dotClass: "bg-rose-400",
   },
 };
@@ -42,15 +42,15 @@ export const approvalRoleMeta: Record<
 > = {
   admin: {
     label: "Admin",
-    className: "border-[#ff8a00]/35 bg-[#ff8a00]/12 text-[#ffae43]",
+    className: "border-[#ff6200]/35 bg-[#ff6200]/10 text-[#ff9a52]",
   },
   reviewer: {
     label: "Reviewer",
-    className: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
+    className: "border-[#00a888]/35 bg-[#00a888]/10 text-[#2dd4b6]",
   },
   contributor: {
     label: "Contributor",
-    className: "border-white/15 bg-white/[0.05] text-white/65",
+    className: "border-white/[0.12] bg-white/[0.04] text-[#a1a1aa]",
   },
 };
 

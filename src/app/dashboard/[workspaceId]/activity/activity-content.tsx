@@ -3,9 +3,7 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { AvatarComponent } from "@/components/ui/avatar";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -13,8 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Filter, ChevronLeft, ChevronRight } from "lucide-react";
-import { cn, formatRelativeTime, getStatusColor } from "@/lib/utils";
+import { CaretLeft, CaretRight, Funnel } from "@phosphor-icons/react";
 import { ActivityItem } from "./ActivityItem";
 
 interface Activity {
@@ -64,24 +61,6 @@ const ACTIVITY_TYPES = [
   { value: "WORKSPACE_UPDATED", label: "Workspace Updated" },
 ];
 
-const TYPE_ICONS: Record<string, string> = {
-  MEMBER_INVITED: "📧",
-  MEMBER_JOINED: "👋",
-  ROLE_CHANGED: "🛡️",
-  PERMISSIONS_UPDATED: "🔐",
-  SOCIAL_ACCOUNT_CONNECTED: "🔗",
-  SOCIAL_ACCOUNT_DISCONNECTED: "🔌",
-  POST_CREATED: "📝",
-  POST_EDITED: "✏️",
-  POST_APPROVED: "✅",
-  POST_REJECTED: "❌",
-  POST_SCHEDULED: "📅",
-  POST_PUBLISHED: "🚀",
-  POST_FAILED: "💥",
-  WORKSPACE_CREATED: "🏢",
-  WORKSPACE_UPDATED: "🏗️",
-};
-
 export function ActivityContent({
   activities,
   total,
@@ -111,15 +90,28 @@ export function ActivityContent({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold">Activity Log</h2>
-          <p className="text-white/50">Track all workspace activities and changes</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#ff6200]">
+            Workspace audit
+          </p>
+          <h2 className="font-display text-2xl font-semibold tracking-[-0.03em] text-[#f4f4f5] mt-0.5">
+            Activity Log
+          </h2>
+          <p className="text-sm text-[#a1a1aa]">
+            Track all workspace activities and changes
+          </p>
         </div>
       </div>
 
-      <Card>
+      <Card className="border-white/[0.08] bg-[#111113]">
         <CardContent className="p-4">
           <div className="flex flex-wrap items-center gap-3">
-            <Select value={localFilterType} onValueChange={(v) => { setLocalFilterType(v as string); handleFilterChange(); }}>
+            <Select
+              value={localFilterType}
+              onValueChange={(v) => {
+                setLocalFilterType(v as string);
+                handleFilterChange();
+              }}
+            >
               <SelectTrigger className="w-[200px]">
                 <SelectValue placeholder="Filter by type" />
               </SelectTrigger>
@@ -163,14 +155,14 @@ export function ActivityContent({
       </Card>
 
       {activities.length === 0 ? (
-        <Card>
+        <Card className="border-white/[0.08] bg-[#111113]">
           <CardContent className="py-12 text-center">
-            <Filter className="h-12 w-12 mx-auto text-white/20 mb-4" />
-            <h3 className="text-lg font-medium mb-2">No activity found</h3>
-            <p className="text-white/50">No activities match your current filters</p>
+            <Funnel size={40} weight="duotone" className="mx-auto text-[#52525b] mb-3" />
+            <h3 className="font-display text-lg font-medium mb-1">No activity found</h3>
+            <p className="text-sm text-[#a1a1aa]">No activities match your current filters</p>
           </CardContent>
         </Card>
-) : (
+      ) : (
         <>
           <div className="space-y-3">
             {activities.map((activity) => (
@@ -182,20 +174,37 @@ export function ActivityContent({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => router.push(`/dashboard/${workspaceId}/activity?${new URLSearchParams({ ...Object.fromEntries(searchParams), page: String(page - 1) }).toString()}`)}
+                onClick={() =>
+                  router.push(
+                    `/dashboard/${workspaceId}/activity?${new URLSearchParams({
+                      ...Object.fromEntries(searchParams),
+                      page: String(page - 1),
+                    }).toString()}`
+                  )
+                }
                 disabled={page === 1}
               >
-                <ChevronLeft className="h-4 w-4" />
+                <CaretLeft size={14} weight="bold" className="mr-1" />
                 Previous
               </Button>
-              <span className="text-white/50">Page {page} of {totalPages}</span>
+              <span className="font-mono text-xs tabular-nums text-[#a1a1aa]">
+                Page {page} of {totalPages}
+              </span>
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => router.push(`/dashboard/${workspaceId}/activity?${new URLSearchParams({ ...Object.fromEntries(searchParams), page: String(page + 1) }).toString()}`)}
+                onClick={() =>
+                  router.push(
+                    `/dashboard/${workspaceId}/activity?${new URLSearchParams({
+                      ...Object.fromEntries(searchParams),
+                      page: String(page + 1),
+                    }).toString()}`
+                  )
+                }
                 disabled={page === totalPages}
               >
-                Next <ChevronRight className="h-4 w-4" />
+                Next
+                <CaretRight size={14} weight="bold" className="ml-1" />
               </Button>
             </div>
           )}

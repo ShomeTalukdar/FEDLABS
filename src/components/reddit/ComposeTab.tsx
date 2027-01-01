@@ -487,8 +487,8 @@ function QueuePanel({ version }: { version: number }) {
           The queue endpoint failed. Check that migration 006 has run.
         </Notice>
       ) : !data.databaseReady ? (
-        <Notice tone="warn" title="Storage is not configured">
-          DATABASE_URL is not set, so posts cannot be queued.
+        <Notice tone="warn" title="PostgreSQL storage is not configured">
+          POSTGRES_URL is not set, so posts cannot be queued.
         </Notice>
       ) : (
         <>

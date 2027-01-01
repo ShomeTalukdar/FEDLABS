@@ -1,8 +1,7 @@
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
+import { getActiveSession } from '@/lib/local-founder';
 import { z } from 'zod';
-import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { hasWorkspacePermission } from '@/lib/rbac';
 import { generatePkcePair } from '@/lib/social/oauth';
@@ -25,10 +24,7 @@ const startAuthSchema = z
  * Returns whether the current user has a connected Gmail account (without secrets).
  */
 export async function GET() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const session = await getActiveSession();
 
   const summary = await getGmailConnectionSummary(session.user.id);
   return NextResponse.json(summary);
@@ -40,10 +36,7 @@ export async function GET() {
  */
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const session = await getActiveSession();
 
     let rawBody: unknown = undefined;
     try {
@@ -132,10 +125,7 @@ export async function POST(request: NextRequest) {
  * Revokes stored Google tokens and disconnects the user's Gmail connection.
  */
 export async function DELETE() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const session = await getActiveSession();
 
   await revokeAndDisconnectGmail(session.user.id);
   return NextResponse.json({ success: true });

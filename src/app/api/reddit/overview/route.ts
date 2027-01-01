@@ -72,7 +72,7 @@ const noStore = { "Cache-Control": "no-store" };
 export async function GET(request: NextRequest) {
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
-      { state: "not_configured", reason: "DATABASE_URL is not set." },
+      { state: "not_configured", reason: "POSTGRES_URL is not set." },
       { headers: noStore }
     );
   }
@@ -80,7 +80,7 @@ export async function GET(request: NextRequest) {
   const refresh = new URL(request.url).searchParams.get("refresh") === "1";
 
   try {
-    const userId = getCurrentUserId();
+    const userId = await getCurrentUserId();
     const connections = await listConnections(userId);
     const reddit = connections.find(
       (c) => c.platform === "reddit" && c.status === "connected"

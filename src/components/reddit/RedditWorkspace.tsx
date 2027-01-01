@@ -363,7 +363,7 @@ function GateBanner({
     return (
       <Banner tone="warn" title="Reddit is configured, but the app is not ready to store connections">
         <p>Set these shared variables in .env.local and restart the dev server:</p>
-        <EnvList names={gate.missingEnv.length ? gate.missingEnv : ["DATABASE_URL"]} />
+        <EnvList names={gate.missingEnv.length ? gate.missingEnv : ["POSTGRES_URL"]} />
       </Banner>
     );
   }

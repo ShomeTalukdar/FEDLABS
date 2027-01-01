@@ -3,20 +3,25 @@
 import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  Gear,
   FloppyDisk,
   CheckCircle,
   Warning,
   Sparkle,
   LockKey,
+  ChatCircleDots,
 } from "@phosphor-icons/react";
 
 import { PageHeader } from "@/components/app/PageHeader";
 import { PlatformLogo } from "@/components/connections/PlatformLogo";
+import { UnifySettingsTabs } from "@/components/unify-shell/UnifySettingsTabs";
 import type { PlatformId } from "@/types/connections";
 
 type SettingSource = "env" | "database" | "unset";
 type Status = Record<string, SettingSource>;
+/** Effective values of NON-secret settings only (model slugs). */
+type PublicValues = Partial<Record<"GEMINI_MODEL" | "OPENROUTER_MODEL", string | null>>;
+
+const DEFAULT_OPENROUTER_MODEL = "anthropic/claude-sonnet-5.6";
 
 const PLATFORM_FIELDS: {
   platform: PlatformId;
@@ -107,6 +112,8 @@ function SecretField({
   value,
   onChange,
   placeholder,
+  secret = true,
+  hint,
 }: {
   label: string;
   settingKey: string;
@@ -114,6 +121,9 @@ function SecretField({
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
+  /** Non-secret fields (model slugs) render as plain text. */
+  secret?: boolean;
+  hint?: string;
 }) {
   const locked = source === "env";
 
@@ -124,7 +134,7 @@ function SecretField({
         <SourceBadge source={source} />
       </span>
       <input
-        type="password"
+        type={secret ? "password" : "text"}
         autoComplete="off"
         spellCheck={false}
         disabled={locked}
@@ -141,6 +151,7 @@ function SecretField({
       />
       <span className="mt-1 block font-mono text-[10px] text-white/25">
         {settingKey}
+        {hint ? <span className="text-white/40"> · {hint}</span> : null}
       </span>
     </label>
   );
@@ -148,6 +159,7 @@ function SecretField({
 
 export function SettingsView() {
   const [status, setStatus] = useState<Status>({});
+  const [values, setValues] = useState<PublicValues>({});
   const [databaseReady, setDatabaseReady] = useState(true);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -160,6 +172,7 @@ export function SettingsView() {
       const response = await fetch("/api/settings", { cache: "no-store" });
       const data = await response.json();
       setStatus(data.settings ?? {});
+      setValues(data.values ?? {});
       setDatabaseReady(Boolean(data.databaseReady));
     } catch {
       setMessage({ tone: "warn", text: "Could not load settings." });
@@ -201,6 +214,7 @@ export function SettingsView() {
         setMessage({ tone: "warn", text: data.error ?? "Could not save." });
       } else {
         setStatus(data.settings ?? {});
+        setValues(data.values ?? {});
         setDraft({});
         setMessage({
           tone: "ok",
@@ -221,11 +235,10 @@ export function SettingsView() {
 
   return (
     <div className="pb-10">
+      <UnifySettingsTabs active="credentials" />
       <PageHeader
-        eyebrow="Configuration"
         title="Settings"
-        icon={Gear}
-        description="App credentials and API keys. Values are encrypted with AES-256-GCM before they are stored, and there is no way to read one back - not here, not through the API. Replace a value by typing a new one."
+        description="Encrypted AI credentials and OAuth app keys stored securely with AES-256-GCM."
         action={
           <button
             type="button"
@@ -243,8 +256,9 @@ export function SettingsView() {
         <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-[var(--status-warn)]/30 bg-[var(--status-warn)]/[0.08] p-3.5">
           <Warning size={16} weight="fill" className="mt-px shrink-0 text-[var(--status-warn)]" />
           <p className="text-sm text-white/75">
-            Storage is not configured, so settings cannot be saved. Set
-            DATABASE_URL and run the migration first.
+            PostgreSQL storage is not configured, so settings cannot be saved. Set{" "}
+            <code className="font-mono text-xs text-white/90">POSTGRES_URL</code>{" "}
+            and run <code className="font-mono text-xs text-white/90">npm run db:migrate</code> first.
           </p>
         </div>
       )}
@@ -271,7 +285,69 @@ export function SettingsView() {
       )}
 
       <div className="flex flex-col gap-5">
-        {/* AI first: it is the one that unlocks a visible feature. */}
+        {/* Unify runs on OpenRouter; it is the primary AI provider. */}
+        <section className="dash-card">
+          <div className="mb-4 flex items-start gap-3">
+            <span className="dash-icon-chip shrink-0" aria-hidden="true">
+              <ChatCircleDots size={16} weight="fill" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-display text-base font-semibold text-white">
+                  OpenRouter (Unify chat)
+                </h2>
+                {(status.OPENROUTER_API_KEY ?? "unset") === "unset" ? (
+                  <span className="rounded border border-[var(--status-warn)]/30 bg-[var(--status-warn)]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-warn)]">
+                    Not configured
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded border border-[var(--status-ok)]/30 bg-[var(--status-ok)]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-ok)]">
+                    <CheckCircle size={10} weight="fill" />
+                    Configured
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 text-xs leading-relaxed text-[var(--dash-body)]">
+                Powers the Unify assistant, including tool calls into your
+                connected platforms. Create a key at{" "}
+                <a
+                  href="https://openrouter.ai/keys"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-white/80 underline underline-offset-2 hover:text-white"
+                >
+                  openrouter.ai/keys
+                </a>
+                . The model must support tool calling.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <SecretField
+              label="API key"
+              settingKey="OPENROUTER_API_KEY"
+              source={status.OPENROUTER_API_KEY ?? "unset"}
+              value={draft.OPENROUTER_API_KEY ?? ""}
+              onChange={set("OPENROUTER_API_KEY")}
+              placeholder="sk-or-v1-..."
+            />
+            <SecretField
+              label="Model (optional)"
+              settingKey="OPENROUTER_MODEL"
+              secret={false}
+              source={status.OPENROUTER_MODEL ?? "unset"}
+              value={draft.OPENROUTER_MODEL ?? ""}
+              onChange={set("OPENROUTER_MODEL")}
+              placeholder={DEFAULT_OPENROUTER_MODEL}
+              hint={`Using ${values.OPENROUTER_MODEL ?? DEFAULT_OPENROUTER_MODEL}${
+                (status.OPENROUTER_MODEL ?? "unset") === "unset" ? " (default)" : ""
+              }`}
+            />
+          </div>
+        </section>
+
+        {/* Gemini: per-platform recommendations on the Trends page. */}
         <section className="dash-card">
           <div className="mb-4 flex items-start gap-3">
             <span className="dash-icon-chip shrink-0" aria-hidden="true">
@@ -309,6 +385,7 @@ export function SettingsView() {
             <SecretField
               label="Model (optional)"
               settingKey="GEMINI_MODEL"
+              secret={false}
               source={status.GEMINI_MODEL ?? "unset"}
               value={draft.GEMINI_MODEL ?? ""}
               onChange={set("GEMINI_MODEL")}

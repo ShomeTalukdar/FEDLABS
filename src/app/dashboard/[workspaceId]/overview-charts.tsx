@@ -3,10 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { AvatarComponent } from "@/components/ui/avatar";
-import { getPlatformIcon } from "@/lib/utils";
-import { TrendingUp, PieChart as PieChartIcon, Share2, Users } from "lucide-react";
+import { PlatformLogo } from "@/components/connections/PlatformLogo";
+import {
+  ChartPieSlice,
+  ShareNetwork,
+  TrendUp,
+  UsersThree,
+} from "@phosphor-icons/react";
 
 export interface OverviewStats {
   total: number;
@@ -61,12 +65,12 @@ interface OverviewChartsProps {
 }
 
 const PIPELINE_SEGMENTS = [
-  { key: "published", label: "Published", statusParam: "PUBLISHED", color: "#22C55E" },
-  { key: "scheduled", label: "Scheduled", statusParam: "SCHEDULED", color: "#A855F7" },
-  { key: "approved", label: "Approved", statusParam: "APPROVED", color: "#10B981" },
-  { key: "pending", label: "Pending Review", statusParam: "PENDING_APPROVAL", color: "#F59E0B" },
-  { key: "drafts", label: "Drafts", statusParam: "DRAFT", color: "#64748B" },
-  { key: "failed", label: "Failed / Rejected", statusParam: "FAILED", color: "#EF4444" },
+  { key: "published", label: "Published", statusParam: "PUBLISHED", color: "var(--viz-3)" },
+  { key: "scheduled", label: "Scheduled", statusParam: "SCHEDULED", color: "var(--viz-1)" },
+  { key: "approved", label: "Approved", statusParam: "APPROVED", color: "var(--status-ok)" },
+  { key: "pending", label: "Pending Review", statusParam: "PENDING_APPROVAL", color: "var(--status-warn)" },
+  { key: "drafts", label: "Drafts", statusParam: "DRAFT", color: "var(--status-idle)" },
+  { key: "failed", label: "Failed / Rejected", statusParam: "FAILED", color: "var(--status-danger)" },
 ] as const;
 
 export function OverviewCharts({
@@ -95,7 +99,6 @@ export function OverviewCharts({
   const completionPct =
     totalCount > 0 ? Math.round(((stats.published + stats.scheduled) / totalCount) * 100) : 0;
 
-  // Build SVG donut arcs
   const radius = 56;
   const circumference = 2 * Math.PI * radius;
   const segmentsWithGeometry = PIPELINE_SEGMENTS.reduce<
@@ -124,13 +127,15 @@ export function OverviewCharts({
     return acc;
   }, []);
 
-  // Build 14-day SVG bar + trend line data
   const maxDayTotal = Math.max(
     4,
     ...timeline.map((d) => d.postsCreated + d.scheduledOrPublished + d.calendarEvents),
     ...timeline.map((d) => d.teamActivity)
   );
-  const hoveredDay = timeline.find((d) => d.key === hoveredDayKey) || timeline.find((d) => d.isToday) || timeline[0];
+  const hoveredDay =
+    timeline.find((d) => d.key === hoveredDayKey) ||
+    timeline.find((d) => d.isToday) ||
+    timeline[0];
 
   const chartWidth = 560;
   const chartHeight = 160;
@@ -151,26 +156,31 @@ export function OverviewCharts({
     <div className="space-y-4">
       {/* Row 1: Pipeline Donut + 14-Day Activity & Schedule Graph */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
+        <Card className="border-white/[0.07] bg-[#0c0c0f]/80 shadow-none">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <div>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <PieChartIcon className="h-5 w-5 text-accent-orange" />
+              <CardTitle className="flex items-center gap-2 text-base font-semibold tracking-[-0.02em] text-[#f5f5f4]">
+                <ChartPieSlice size={17} weight="regular" className="text-[#8b8b94]" />
                 Content Workflow Progress
               </CardTitle>
-              <p className="text-xs text-white/50 mt-1">
+              <p className="mt-1 text-xs text-[#8b8b94]">
                 Breakdown across creation, review, scheduling, and publishing
               </p>
             </div>
-            <Badge variant="outline" className="border-accent-orange/40 text-accent-orange">
+            <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#a1a1aa]">
               {completionPct}% Scheduled / Live
-            </Badge>
+            </span>
           </CardHeader>
           <CardContent className="pt-4">
             <div className="flex flex-col sm:flex-row items-center gap-6">
               {/* Donut Chart */}
               <div className="relative h-40 w-40 shrink-0 flex items-center justify-center">
-                <svg viewBox="0 0 144 144" className="h-full w-full -rotate-90" role="img" aria-label="Content pipeline donut chart">
+                <svg
+                  viewBox="0 0 144 144"
+                  className="h-full w-full -rotate-90"
+                  role="img"
+                  aria-label="Content pipeline donut chart"
+                >
                   <circle
                     cx="72"
                     cy="72"
@@ -200,10 +210,10 @@ export function OverviewCharts({
                     )}
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                  <span className="font-display text-2xl font-bold text-white">
+                  <span className="font-mono text-2xl font-bold tabular-nums text-[#f4f4f5]">
                     {hoveredStage ? stageValues[hoveredStage] : totalCount}
                   </span>
-                  <span className="text-[11px] text-white/50">
+                  <span className="text-[11px] text-[#a1a1aa]">
                     {hoveredStage
                       ? PIPELINE_SEGMENTS.find((s) => s.key === hoveredStage)?.label
                       : "Total Posts"}
@@ -222,18 +232,18 @@ export function OverviewCharts({
                     className="block group"
                   >
                     <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="flex items-center gap-2 text-white/80 group-hover:text-white">
+                      <span className="flex items-center gap-2 text-[#d4d4d8] group-hover:text-white">
                         <span
                           className="h-2.5 w-2.5 rounded-full"
                           style={{ backgroundColor: seg.color }}
                         />
                         {seg.label}
                       </span>
-                      <span className="text-white/60 font-medium">
+                      <span className="font-mono tabular-nums text-[#a1a1aa]">
                         {seg.count} ({seg.pct}%)
                       </span>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-surface-elevated overflow-hidden border border-white/5">
+                    <div className="h-2 w-full rounded-full bg-[#17171a] overflow-hidden border border-white/[0.06]">
                       <div
                         className="h-full rounded-full transition-all duration-300"
                         style={{
@@ -250,22 +260,22 @@ export function OverviewCharts({
         </Card>
 
         {/* 14-Day Activity & Schedule Momentum */}
-        <Card>
+        <Card className="border-white/[0.07] bg-[#0c0c0f]/80 shadow-none">
           <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2">
             <div>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <TrendingUp className="h-5 w-5 text-accent-orange" />
+              <CardTitle className="flex items-center gap-2 text-base font-semibold tracking-[-0.02em] text-[#f5f5f4]">
+                <TrendUp size={17} weight="regular" className="text-[#8b8b94]" />
                 14-Day Output &amp; Activity Trend
               </CardTitle>
-              <p className="text-xs text-white/50 mt-1">
+              <p className="mt-1 text-xs text-[#8b8b94]">
                 Past 7 days created &amp; activity through next 7 days scheduled work
               </p>
             </div>
             {hoveredDay && (
-              <span className="text-[11px] sm:text-xs text-white/75 bg-surface-elevated border border-border-glass rounded-md px-2.5 py-1 self-start sm:self-auto">
-                <strong className="text-accent-orange">{hoveredDay.label}:</strong>{" "}
-                {hoveredDay.postsCreated} created • {hoveredDay.scheduledOrPublished} sched/live •{" "}
-                {hoveredDay.calendarEvents} events • {hoveredDay.teamActivity} logs
+              <span className="self-start rounded-full border border-white/[0.07] bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#a1a1aa] sm:self-auto">
+                <strong className="font-medium text-[#f5f5f4]">{hoveredDay.label}:</strong>{" "}
+                {hoveredDay.postsCreated} created · {hoveredDay.scheduledOrPublished} sched/live ·{" "}
+                {hoveredDay.calendarEvents} events · {hoveredDay.teamActivity} logs
               </span>
             )}
           </CardHeader>
@@ -293,7 +303,7 @@ export function OverviewCharts({
                   );
                 })}
 
-                {/* Bars per day */}
+                {/* Bars per day (CVD-safe OKLCH tokens) */}
                 {timeline.map((day, idx) => {
                   const groupX = idx * barStep + barStep * 0.18;
                   const colWidth = barStep * 0.64;
@@ -315,9 +325,9 @@ export function OverviewCharts({
                         y="0"
                         width={barStep}
                         height={chartHeight}
-                        fill={isActive ? "rgba(255, 138, 0, 0.08)" : "transparent"}
+                        fill={isActive ? "rgba(255, 98, 0, 0.08)" : "transparent"}
                       />
-                      {/* Created posts */}
+                      {/* Created posts (--viz-1 cerulean) */}
                       {createdH > 0 && (
                         <rect
                           x={groupX}
@@ -325,10 +335,10 @@ export function OverviewCharts({
                           width={colWidth / 3 - 1}
                           height={Math.max(createdH, 3)}
                           rx="2"
-                          fill="#3B82F6"
+                          fill="var(--viz-1)"
                         />
                       )}
-                      {/* Scheduled / Published */}
+                      {/* Scheduled / Published (--viz-2 ember) */}
                       {schedH > 0 && (
                         <rect
                           x={groupX + colWidth / 3}
@@ -336,10 +346,10 @@ export function OverviewCharts({
                           width={colWidth / 3 - 1}
                           height={Math.max(schedH, 3)}
                           rx="2"
-                          fill="#FF6200"
+                          fill="var(--viz-2)"
                         />
                       )}
-                      {/* Calendar work events */}
+                      {/* Calendar work events (--viz-3 jade) */}
                       {evH > 0 && (
                         <rect
                           x={groupX + (colWidth / 3) * 2}
@@ -347,7 +357,7 @@ export function OverviewCharts({
                           width={colWidth / 3 - 1}
                           height={Math.max(evH, 3)}
                           rx="2"
-                          fill="#22C55E"
+                          fill="var(--viz-3)"
                         />
                       )}
                       <text
@@ -355,7 +365,7 @@ export function OverviewCharts({
                         y={chartHeight + 6}
                         textAnchor="middle"
                         fontSize="10"
-                        fill={day.isToday ? "#FF8A00" : "rgba(255,255,255,0.5)"}
+                        fill={day.isToday ? "#ff9a52" : "#71717a"}
                         fontWeight={day.isToday ? "700" : "400"}
                       >
                         {day.isToday ? "Today" : day.shortDay}
@@ -368,7 +378,7 @@ export function OverviewCharts({
                 {timeline.length > 1 && (
                   <polyline
                     fill="none"
-                    stroke="#FFAE43"
+                    stroke="var(--status-warn)"
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -378,18 +388,18 @@ export function OverviewCharts({
                 )}
               </svg>
             </div>
-            <div className="flex flex-wrap items-center gap-4 text-xs text-white/60 pt-2 border-t border-border-glass">
+            <div className="flex flex-wrap items-center gap-4 text-xs text-[#a1a1aa] pt-2.5 border-t border-white/[0.08]">
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#3B82F6]" /> Posts Created
+                <span className="h-2.5 w-2.5 rounded-sm bg-[var(--viz-1)]" /> Posts Created
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#FF6200]" /> Scheduled / Published
+                <span className="h-2.5 w-2.5 rounded-sm bg-[var(--viz-2)]" /> Scheduled / Published
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#22C55E]" /> Calendar Work Events
+                <span className="h-2.5 w-2.5 rounded-sm bg-[var(--viz-3)]" /> Calendar Work Events
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-0.5 w-3.5 bg-[#FFAE43]" /> Activity Logs
+                <span className="h-0.5 w-3.5 bg-[var(--status-warn)]" /> Activity Logs
               </span>
             </div>
           </CardContent>
@@ -398,14 +408,14 @@ export function OverviewCharts({
 
       {/* Row 2: Platform Distribution + Team Progress */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
+        <Card className="border-white/[0.07] bg-[#0c0c0f]/80 shadow-none">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <div>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Share2 className="h-5 w-5 text-accent-orange" />
+              <CardTitle className="flex items-center gap-2 text-base font-semibold tracking-[-0.02em] text-[#f5f5f4]">
+                <ShareNetwork size={17} weight="regular" className="text-[#8b8b94]" />
                 Platform Distribution
               </CardTitle>
-              <p className="text-xs text-white/50 mt-1">
+              <p className="mt-1 text-xs text-[#8b8b94]">
                 Target channels, scheduled/published ratio, and connected accounts
               </p>
             </div>
@@ -420,19 +430,19 @@ export function OverviewCharts({
               return (
                 <div key={item.platform} className="space-y-1.5">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="flex items-center gap-2 font-medium text-white">
-                      <span>{getPlatformIcon(item.platform)}</span>
+                    <span className="flex items-center gap-2 font-medium text-[#f4f4f5]">
+                      <PlatformLogo platform={item.platform} size={16} />
                       {item.platform}
                     </span>
-                    <div className="flex items-center gap-2 text-xs text-white/60">
+                    <div className="flex items-center gap-2 font-mono text-xs tabular-nums text-[#a1a1aa]">
                       <span>{item.totalPosts} posts</span>
-                      <span>•</span>
+                      <span className="text-[#52525b]">·</span>
                       <span>{item.connectedAccounts} accounts</span>
                     </div>
                   </div>
-                  <div className="h-2.5 w-full rounded-full bg-surface-elevated border border-white/5 overflow-hidden flex">
+                  <div className="h-2.5 w-full rounded-full bg-[#17171a] border border-white/[0.06] overflow-hidden flex">
                     <div
-                      className="h-full bg-accent-orange transition-all duration-300"
+                      className="h-full bg-[#ff6200] transition-all duration-300"
                       style={{ width: `${totalWidth}%` }}
                       title={`${item.totalPosts} total posts (${donePct}% scheduled/published)`}
                     />
@@ -443,27 +453,27 @@ export function OverviewCharts({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-white/[0.07] bg-[#0c0c0f]/80 shadow-none">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <div>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Users className="h-5 w-5 text-accent-orange" />
+              <CardTitle className="flex items-center gap-2 text-base font-semibold tracking-[-0.02em] text-[#f5f5f4]">
+                <UsersThree size={17} weight="regular" className="text-[#8b8b94]" />
                 Team Contribution &amp; Workload
               </CardTitle>
-              <p className="text-xs text-white/50 mt-1">
+              <p className="mt-1 text-xs text-[#8b8b94]">
                 Posts created, review assignments, and 14-day calendar tasks per member
               </p>
             </div>
             <Link
               href={`/dashboard/${workspaceId}/team`}
-              className="text-xs text-accent-orange hover:underline"
+              className="text-xs font-medium text-[#ffae43] hover:underline"
             >
               Manage team
             </Link>
           </CardHeader>
           <CardContent className="space-y-3 pt-3">
             {memberProgress.length === 0 ? (
-              <p className="text-sm text-white/45 py-6 text-center">No team members yet.</p>
+              <p className="text-sm text-[#71717a] py-6 text-center">No team members yet.</p>
             ) : (
               memberProgress.slice(0, 5).map((member) => {
                 const widthPct = Math.round((member.totalItems / maxMemberItems) * 100);
@@ -476,20 +486,20 @@ export function OverviewCharts({
                           name={member.name}
                           className="h-6 w-6 text-[10px]"
                         />
-                        <span className="truncate font-medium text-white">{member.name}</span>
+                        <span className="truncate font-medium text-[#f4f4f5]">{member.name}</span>
                         {member.department && (
-                          <span className="hidden sm:inline text-xs text-white/45">
+                          <span className="hidden sm:inline text-xs text-[#71717a]">
                             ({member.department})
                           </span>
                         )}
                       </div>
-                      <span className="text-xs text-white/60 shrink-0">
-                        {member.postsCreated} posts • {member.assignedEvents} events
+                      <span className="font-mono text-xs tabular-nums text-[#a1a1aa] shrink-0">
+                        {member.postsCreated} posts · {member.assignedEvents} events
                       </span>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-surface-elevated border border-white/5 overflow-hidden">
+                    <div className="h-2 w-full rounded-full bg-[#17171a] border border-white/[0.06] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#ffae43] to-[#ff6200] transition-all duration-300"
+                        className="h-full rounded-full bg-[#ff6200] transition-all duration-300"
                         style={{ width: `${member.totalItems > 0 ? Math.max(widthPct, 6) : 0}%` }}
                       />
                     </div>

@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getActiveSession } from '@/lib/local-founder';
 import { prisma } from '@/lib/prisma';
 import { createActivityLog } from '@/lib/auth-utils';
 import {
@@ -19,10 +18,7 @@ const createWorkspaceSchema = z.object({
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const session = await getActiveSession();
 
     const memberships = await prisma.workspaceMember.findMany({
       where: { userId: session.user.id },
@@ -58,10 +54,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const session = await getActiveSession();
 
     const rl = checkRateLimit(getClientKey(request, `create-ws:${session.user.id}`), {
       windowMs: 15 * 60 * 1000,

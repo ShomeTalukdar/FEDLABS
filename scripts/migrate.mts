@@ -10,9 +10,22 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { Client } from "pg";
 
-const connectionString = process.env.DATABASE_URL;
+function isPostgresUrl(value: string | undefined): value is string {
+  if (!value) return false;
+  const trimmed = value.trim().toLowerCase();
+  return trimmed.startsWith("postgres://") || trimmed.startsWith("postgresql://");
+}
+
+const connectionString = isPostgresUrl(process.env.POSTGRES_URL)
+  ? process.env.POSTGRES_URL.trim()
+  : isPostgresUrl(process.env.DATABASE_URL)
+    ? process.env.DATABASE_URL.trim()
+    : null;
+
 if (!connectionString) {
-  console.error("DATABASE_URL is not set.");
+  console.error(
+    "PostgreSQL connection string not configured. Set POSTGRES_URL (or a postgres:// DATABASE_URL); Prisma SQLite URLs like file:./dev.db are ignored by db:migrate."
+  );
   process.exit(1);
 }
 

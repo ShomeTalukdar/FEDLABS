@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
-import { getServerSession } from 'next-auth';
+import { getActiveSession } from '@/lib/local-founder';
 import { prisma } from '@/lib/prisma';
 
-vi.mock('next-auth', () => ({
-  getServerSession: vi.fn(),
+vi.mock('@/lib/local-founder', () => ({
+  getActiveSession: vi.fn(),
 }));
 
 vi.mock('@/lib/rbac', () => ({
@@ -50,7 +50,7 @@ import {
 describe('Calendar Events & Team Members APIs', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(getServerSession).mockResolvedValue({
+    vi.mocked(getActiveSession).mockResolvedValue({
       user: { id: 'admin-1', name: 'Admin', email: 'admin@fedlabs.dev' },
     } as never);
     vi.mocked(prisma.activityLog.create).mockResolvedValue({} as never);
@@ -275,7 +275,7 @@ describe('Calendar Events & Team Members APIs', () => {
   });
 
   it('DELETE /events/[eventId] blocks non-creator without manageContent', async () => {
-    vi.mocked(getServerSession).mockResolvedValueOnce({
+    vi.mocked(getActiveSession).mockResolvedValueOnce({
       user: { id: 'user-2', name: 'Creator', email: 'creator@fedlabs.dev' },
     } as never);
     vi.mocked(hasWorkspacePermission).mockResolvedValue({

@@ -20,13 +20,13 @@ export const siteConfig = {
   tagline:
     "Products curated by the FED Society engineering team - built for founders",
   fedMainUrl:
-    process.env.NEXT_PUBLIC_FED_MAIN_URL ?? "http://localhost:5173",
+    process.env.NEXT_PUBLIC_FED_MAIN_URL ?? "https://www.fedkiit.com/",
   contactEmail: "labs@fedkiit.org",
 };
 
 export const heroContent = {
   subtitle:
-    "We design and ship software for founders - marketing automation, team tooling, and the infrastructure to grow faster.",
+    "We design and ship software for founders — marketing automation, team tooling, and the infrastructure to grow faster.",
   stats: [
     { label: "Team", value: "FED Engineering" },
     { label: "Focus", value: "Founders" },
@@ -46,18 +46,18 @@ export const flagshipProduct = {
 export const navLinks: NavLink[] = [
   { label: "About", href: "#about" },
   { label: "Unify", href: "#unify" },
-  { label: "Features", href: "#capabilities" },
+  { label: "Capabilities", href: "#capabilities" },
   { label: "Contact", href: "#contact" },
 ];
 
 export const heroRotatingWords = [
-  "Innovate.",
+  "Create.",
   "Build.",
   "Ship.",
+  "Innovate.",
   "Empower.",
-  "Create.",
   "Deliver.",
-];
+] as const;
 
 export const pillars: Pillar[] = [
   {
@@ -264,10 +264,10 @@ export const chatSeedMessages: ChatMessage[] = [
 ];
 
 export const chatSuggestedPrompts = [
-  "Draft a launch announcement",
-  "Plan a 6-part founder story",
+  "Draft a Reddit launch post for r/SaaS",
+  "Plan a 6-part X founder story thread",
+  "Write replies to common buyer objections",
   "Turn product notes into campaign copy",
-  "Write replies to common objections",
 ];
 
 export const chatMockReply =
@@ -400,7 +400,7 @@ export const socialLinks: SocialLink[] = [
 export const footerExploreLinks: NavLink[] = [
   { label: "About", href: "#about" },
   { label: "Unify", href: "#unify" },
-  { label: "Features", href: "#capabilities" },
+  { label: "Capabilities", href: "#capabilities" },
   { label: "Contact", href: "#contact" },
 ];
 

@@ -4,6 +4,7 @@ import { isDatabaseConfigured } from "@/lib/db/client";
 import { isSameOrigin } from "@/lib/http/same-origin";
 import {
   describeSettings,
+  getPublicSettingValues,
   isSettingKey,
   putSetting,
 } from "@/lib/settings/store";
@@ -23,6 +24,8 @@ export async function GET() {
   return NextResponse.json(
     {
       settings: await describeSettings(),
+      // Effective values of non-secret settings (model slugs) only.
+      values: await getPublicSettingValues(),
       databaseReady: isDatabaseConfigured(),
     },
     { headers: { "Cache-Control": "no-store" } }
@@ -93,7 +96,11 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json(
-    { ok: true, settings: await describeSettings() },
+    {
+      ok: true,
+      settings: await describeSettings(),
+      values: await getPublicSettingValues(),
+    },
     { headers: { "Cache-Control": "no-store" } }
   );
 }

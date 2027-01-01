@@ -30,7 +30,7 @@ export async function GET() {
   }
 
   try {
-    const connections = await listConnections(getCurrentUserId());
+    const connections = await listConnections(await getCurrentUserId());
     return NextResponse.json(
       { connections, databaseReady: true },
       { headers: { "Cache-Control": "no-store" } }

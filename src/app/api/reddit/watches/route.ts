@@ -44,7 +44,7 @@ export async function GET() {
   }
 
   try {
-    const watches = await listWatches(getCurrentUserId());
+    const watches = await listWatches(await getCurrentUserId());
     return NextResponse.json(
       { watches, databaseReady: true },
       { headers: { "Cache-Control": "no-store" } }
@@ -75,8 +75,15 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: "POSTGRES_URL is not set." },
+      { status: 409 }
+    );
+  }
+
   try {
-    const watch = await createWatch(getCurrentUserId(), parsed.data);
+    const watch = await createWatch(await getCurrentUserId(), parsed.data);
     return NextResponse.json({ ok: true, watch }, { status: 201 });
   } catch (error) {
     // A duplicate label is the user's mistake, not a server fault - the unique
@@ -116,8 +123,15 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: "POSTGRES_URL is not set." },
+      { status: 409 }
+    );
+  }
+
   const updated = await setWatchEnabled(
-    getCurrentUserId(),
+    await getCurrentUserId(),
     parsed.data.id,
     parsed.data.enabled
   );
@@ -137,7 +151,14 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "Missing id." }, { status: 400 });
   }
 
-  const deleted = await deleteWatch(getCurrentUserId(), id);
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: "POSTGRES_URL is not set." },
+      { status: 409 }
+    );
+  }
+
+  const deleted = await deleteWatch(await getCurrentUserId(), id);
   return deleted
     ? NextResponse.json({ ok: true })
     : NextResponse.json({ error: "Watch not found." }, { status: 404 });

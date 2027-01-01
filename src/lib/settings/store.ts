@@ -44,9 +44,25 @@ export const SETTING_KEYS = [
   "INSTAGRAM_APP_SECRET",
   "GEMINI_API_KEY",
   "GEMINI_MODEL",
+  "OPENROUTER_API_KEY",
+  "OPENROUTER_MODEL",
 ] as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[number];
+
+/**
+ * Settings that are configuration, not credentials (model slugs). Their
+ * effective value may be shown in the UI; every other key is treated as a
+ * secret and only its configured/unset status is ever exposed.
+ */
+export const PUBLIC_SETTING_KEYS = ["GEMINI_MODEL", "OPENROUTER_MODEL"] as const;
+
+export type PublicSettingKey = (typeof PUBLIC_SETTING_KEYS)[number];
+
+/** Defaults applied when a setting is in neither the environment nor the store. */
+export const SETTING_DEFAULTS: Partial<Record<SettingKey, string>> = {
+  OPENROUTER_MODEL: "anthropic/claude-sonnet-5.6",
+};
 
 export function isSettingKey(value: string): value is SettingKey {
   return (SETTING_KEYS as readonly string[]).includes(value);
@@ -107,6 +123,27 @@ export async function getSetting(key: SettingKey): Promise<string | null> {
 
   const all = await loadAll();
   return all.get(key) ?? null;
+}
+
+/** Resolve a setting, falling back to its documented default (if any). */
+export async function getSettingWithDefault(
+  key: SettingKey
+): Promise<string | null> {
+  return (await getSetting(key)) ?? SETTING_DEFAULTS[key] ?? null;
+}
+
+/**
+ * Effective values of the NON-secret settings only. Safe to return to the
+ * browser: it is typed to PUBLIC_SETTING_KEYS, so a secret cannot leak here.
+ */
+export async function getPublicSettingValues(): Promise<
+  Record<PublicSettingKey, string | null>
+> {
+  const out = {} as Record<PublicSettingKey, string | null>;
+  for (const key of PUBLIC_SETTING_KEYS) {
+    out[key] = await getSettingWithDefault(key);
+  }
+  return out;
 }
 
 /** Where a setting came from - shown in the UI so the source is never a mystery. */

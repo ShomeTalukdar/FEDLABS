@@ -4,10 +4,10 @@ import { prisma } from '@/lib/prisma';
 import { encryptToken } from '@/lib/crypto';
 import { GMAIL_SEND_SCOPE, sendEmailViaGmail } from '@/lib/google-gmail';
 
-const mockGetServerSession = vi.fn();
+const mockGetActiveSession = vi.fn();
 
-vi.mock('next-auth', () => ({
-  getServerSession: (...args: unknown[]) => mockGetServerSession(...args),
+vi.mock('@/lib/local-founder', () => ({
+  getActiveSession: (...args: unknown[]) => mockGetActiveSession(...args),
 }));
 
 import { POST as startGoogleAuth, DELETE as disconnectGoogleAuth } from '@/app/api/google/auth/route';
@@ -27,7 +27,7 @@ describe('Google OAuth & Official Gmail API v1 Integration', () => {
       GOOGLE_REDIRECT_URI: 'http://localhost:3001/api/google/callback',
       APP_URL: 'http://localhost:3001',
     };
-    mockGetServerSession.mockResolvedValue({
+    mockGetActiveSession.mockResolvedValue({
       user: {
         id: 'user_admin_1',
         name: 'Founder Alex',
@@ -41,13 +41,7 @@ describe('Google OAuth & Official Gmail API v1 Integration', () => {
     global.fetch = originalFetch;
   });
 
-  it('POST /api/google/auth validates session, checks config, stores OAuthState, and returns Google OAuth URL', async () => {
-    mockGetServerSession.mockResolvedValueOnce(null);
-    const unauthRes = await startGoogleAuth(
-      new NextRequest('http://localhost:3001/api/google/auth', { method: 'POST', body: '{}' })
-    );
-    expect(unauthRes.status).toBe(401);
-
+  it('POST /api/google/auth checks config, stores OAuthState, and returns Google OAuth URL', async () => {
     process.env.GOOGLE_CLIENT_ID = '';
     const missingCfgRes = await startGoogleAuth(
       new NextRequest('http://localhost:3001/api/google/auth', { method: 'POST', body: '{}' })

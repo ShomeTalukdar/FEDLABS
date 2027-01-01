@@ -66,10 +66,46 @@ export type MoatItem = {
 
 export type ChatRole = "user" | "assistant";
 
+export type UnifyWorkspaceView =
+  | "chat"
+  | "approvals"
+  | "channels"
+  | "accounts"
+  | "runs";
+
+export type DemoDraftAttachment = {
+  id: string;
+  title: string;
+  platform: "reddit" | "x" | "linkedin";
+  channelLabel: string;
+  targetHandle: string;
+  agentName: string;
+  scheduledFor: string;
+  body: string;
+};
+
+export type DemoApprovalItem = DemoDraftAttachment & {
+  status: "pending" | "approved";
+  checkpoints: Record<BrandCheckpointKey, boolean>;
+};
+
+export type DemoAgentRun = {
+  id: string;
+  name: string;
+  platform: "Reddit" | "X" | "LinkedIn";
+  agent: "growth" | "launch" | "engage";
+  status: "Running" | "Scheduled" | "Queued" | "Draft";
+  detail: string;
+  isNew?: boolean;
+};
+
 export type ChatMessage = {
   id: string;
   role: ChatRole;
   content: string;
+  attachmentLabel?: string;
+  traceSteps?: string[];
+  draft?: DemoDraftAttachment;
 };
 
 export type ChatThread = {

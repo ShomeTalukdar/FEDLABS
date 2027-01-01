@@ -215,7 +215,7 @@ export function AreaChart({
 
       {activeIndex !== null ? (
         <div
-          className="pointer-events-none absolute top-2 z-10 min-w-[120px] rounded-lg border border-[var(--dash-border-strong)] bg-[var(--dash-card-raised)] shadow-xl"
+          className="pointer-events-none absolute top-2 z-10 min-w-[128px] rounded-lg border border-[var(--dash-border-strong)] bg-[var(--dash-card-raised)] px-3 py-2 shadow-xl"
           style={{
             left: `${(xAt(activeIndex) / W) * 100}%`,
             transform:

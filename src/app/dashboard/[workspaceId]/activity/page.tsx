@@ -1,7 +1,6 @@
 import { Metadata } from "next";
-import { getServerSession } from "next-auth";
+import { getActiveSession } from '@/lib/local-founder';
 import { redirect } from "next/navigation";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getWorkspaceMember } from "@/lib/auth-utils";
 import DashboardLayout from "../DashboardLayout";
@@ -24,10 +23,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function ActivityPage({ params, searchParams }: PageProps) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
-    redirect("/auth/signin");
-  }
+  const session = await getActiveSession();
 
   const { workspaceId } = await params;
   const { type, page } = await searchParams;

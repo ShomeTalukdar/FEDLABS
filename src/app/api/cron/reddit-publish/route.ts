@@ -57,7 +57,7 @@ async function run(request: NextRequest) {
 
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
-      { error: "DATABASE_URL is not set." },
+      { error: "POSTGRES_URL is not set." },
       { status: 503, headers: { "Cache-Control": "no-store" } }
     );
   }

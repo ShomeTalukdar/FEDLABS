@@ -100,13 +100,13 @@ export async function POST(request: NextRequest) {
 
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
-      { state: "not_configured", reason: "DATABASE_URL is not set." },
+      { state: "not_configured", reason: "POSTGRES_URL is not set." },
       { headers: noStore }
     );
   }
 
   try {
-    const userId = getCurrentUserId();
+    const userId = await getCurrentUserId();
     const connections = await listConnections(userId);
     const reddit = connections.find(
       (c) => c.platform === "reddit" && c.status === "connected"

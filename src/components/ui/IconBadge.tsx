@@ -10,36 +10,30 @@ type IconBadgeProps = {
 
 const sizeMap = {
   sm: { box: "h-9 w-9", icon: 18 },
-  md: { box: "h-11 w-11", icon: 22 },
-  lg: { box: "h-14 w-14", icon: 28 },
+  md: { box: "h-11 w-11", icon: 20 },
+  lg: { box: "h-14 w-14", icon: 24 },
 } as const;
 
-export function IconBadge({ icon: Icon, size = "md", className = "" }: IconBadgeProps) {
+export function IconBadge({
+  icon: Icon,
+  size = "md",
+  className = "",
+}: IconBadgeProps) {
   const { box, icon: iconSize } = sizeMap[size];
 
   return (
     <div
-      className={`relative ${box} shrink-0 ${className}`}
-      style={{
-        clipPath:
-          "polygon(0 6px, 6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%)",
-      }}
+      className={`relative inline-flex ${box} shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/[0.08] bg-white/[0.03] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${className}`.trim()}
     >
-      <div
-        className="absolute inset-0 bg-gradient-to-br from-[#ff8a00]/40 via-transparent to-[#ff3c00]/30"
+      <span
+        className="pointer-events-none absolute inset-x-1.5 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
         aria-hidden
       />
-      <div className="absolute inset-[1px] flex items-center justify-center bg-[#0a0c10]">
-        <span
-          className="absolute left-0 top-0 h-2 w-2 border-l border-t border-[#ff8a00]/50"
-          aria-hidden
-        />
-        <span
-          className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-[#ff8a00]/50"
-          aria-hidden
-        />
-        <Icon weight="fill" size={iconSize} className="relative text-[#ff8a00]" />
-      </div>
+      <Icon
+        weight="duotone"
+        size={iconSize}
+        className="relative text-[#ff8a00]"
+      />
     </div>
   );
 }

@@ -40,7 +40,7 @@ export async function GET(
   const reconnectConnectionId = url.searchParams.get("connectionId");
 
   try {
-    const userId = getCurrentUserId();
+    const userId = await getCurrentUserId();
     const redirectUri = buildRedirectUri(adapter.id);
 
     // Fail fast on configuration BEFORE writing anything. credentials()

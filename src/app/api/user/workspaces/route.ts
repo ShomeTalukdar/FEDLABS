@@ -1,15 +1,10 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { getUserWorkspaces } from "@/lib/auth-utils";
 import { NextResponse } from "next/server";
+import { getUserWorkspaces } from "@/lib/auth-utils";
+import { getOrCreateDefaultWorkspace } from "@/lib/local-founder";
 
 export async function GET() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const workspaces = await getUserWorkspaces(session.user.id);
+  const { user } = await getOrCreateDefaultWorkspace();
+  const workspaces = await getUserWorkspaces(user.id);
   const workspaceData = workspaces.map((wm) => ({
     id: wm.workspace.id,
     name: wm.workspace.name,

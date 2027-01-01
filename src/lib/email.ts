@@ -273,7 +273,7 @@ export async function sendSignInCodeEmail(params: {
     token: params.token,
   });
   if (params.callbackUrl) qs.set('callbackUrl', params.callbackUrl);
-  const signInUrl = `${getAppBaseUrl()}/auth/signin?${qs.toString()}`;
+  const signInUrl = `${getAppBaseUrl()}/dashboard?${qs.toString()}`;
   const { subject, text, html } = renderSignInCodeEmail({
     name: params.name,
     code: params.code,

@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getActiveSession } from '@/lib/local-founder';
 import { hasWorkspacePermission } from '@/lib/rbac';
 import { checkRateLimit, getClientKey } from '@/lib/rate-limit';
 import { MAX_FILES_PER_POST, validateAndSaveMediaFile } from '@/lib/media';
@@ -10,10 +9,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const session = await getActiveSession();
 
     const rl = checkRateLimit(getClientKey(request, `upload:${session.user.id}`), {
       windowMs: 60 * 1000,
